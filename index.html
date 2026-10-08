@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>متجر أنس | Anas Store للخدمات الرقمية</title>
-  <meta name="google-site-verification" content="FhzS2LS-A4SBuZXomMrlOnlcauK7-fhW4-2dI_U2-1w" />
-  <meta name="description" content="متجر أنس (Anas Store) - المنصة الرقمية الأولى لشحن الألعاب، الاشتراكات، والبطاقات الرقمية مع التسليم الفوري في ليبيا.">
+  <meta name="description" content="متجر أنس (Anas Store) - المنصة الرقمية الأولى لشحن الألعاب، الاشتراكات، والبطاقات الرقمية في ليبيا.">
   <meta name="keywords" content="متجر أنس, Anas Store, شحن ألعاب ليبيا, شدات ببجي, اشتراكات رقمية, ليبيانا, مدار, سداد, لي باي, بطاقات ألعاب">
   <meta name="author" content="Anas Store">
   <meta name="robots" content="index, follow">
@@ -13,13 +12,11 @@
   <meta property="og:title" content="متجر أنس | Anas Store للخدمات الرقمية">
   <meta property="og:description" content="اشحن ألعابك واشتراكاتك الرقمية فوراً وبأفضل الأسعار عبر وسائل الدفع المحلية في ليبيا.">
   <meta property="og:image" content="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=500">
-  <meta property="og:url" content="https://anasstore1.netlify.app">
   <meta property="og:type" content="website">
 
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
   <style>
     :root {
@@ -38,118 +35,20 @@
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
     body { background-color: var(--bg); color: var(--text); padding-bottom: 60px; overflow-x: hidden; }
 
-    [data-netlify-deploy-id], .netlify-badge, iframe[src*="netlify"], div[class*="netlify"], netlify-drawer {
-      display: none !important;
-      visibility: hidden !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
-
-    #auth-gate {
-      display: flex;
-      min-height: 100vh;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-      position: relative;
-      background: #090d16;
-      overflow: hidden;
-    }
-    #auth-gate::before {
-      content: '';
-      position: absolute;
-      width: 320px;
-      height: 320px;
-      background: radial-gradient(circle, rgba(37, 99, 235, 0.35), transparent 70%);
-      top: 10%;
-      right: 15%;
-      filter: blur(50px);
-      z-index: 1;
-    }
-    #auth-gate::after {
-      content: '';
-      position: absolute;
-      width: 280px;
-      height: 280px;
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.2), transparent 70%);
-      bottom: 10%;
-      left: 15%;
-      filter: blur(50px);
-      z-index: 1;
-    }
-
-    .gate-glass-card {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 420px;
-      background: rgba(21, 29, 48, 0.55);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 20px;
-      padding: 2rem 1.6rem;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-      text-align: center;
-    }
-    .gate-logo-wrapper {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin-bottom: 1.2rem;
-    }
-    .gate-logo {
-      width: 76px;
-      height: 76px;
-      border-radius: 18px;
-      object-fit: cover;
-      border: 2px solid #38bdf8;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
-      margin-bottom: 10px;
-      display: block;
-    }
-    .gate-logo-fallback {
-      width: 76px;
-      height: 76px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #1e3a8a, #0284c7);
-      border: 2px solid #38bdf8;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
-      margin-bottom: 10px;
-    }
-    .gate-title {
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: #38bdf8;
-      letter-spacing: 0.5px;
-      margin-bottom: 4px;
-    }
-    .gate-subtitle {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-    }
-
-    #main-app { display: none; }
-
     #announcement-bar {
       background: linear-gradient(90deg, #1e3a8a, #0284c7);
       color: #fff;
       font-size: 0.8rem;
       font-weight: 700;
       text-align: center;
-      padding: 6px 12px;
+      padding: 8px 12px;
       display: none;
     }
 
     header {
       background: rgba(21, 29, 48, 0.98);
       backdrop-filter: blur(10px);
-      padding: 0.7rem 1rem;
+      padding: 0.8rem 1rem;
       position: sticky;
       top: 0;
       z-index: 100;
@@ -160,17 +59,17 @@
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo { 
-      width: 42px; 
-      height: 42px; 
+      width: 44px; 
+      height: 44px; 
       border-radius: 10px; 
       object-fit: cover; 
       border: 2px solid #38bdf8; 
       display: none; 
     }
-    .brand h1 { font-size: 1.1rem; font-weight: 800; color: #38bdf8; line-height: 1.2; }
+    .brand h1 { font-size: 1.15rem; font-weight: 800; color: #38bdf8; line-height: 1.2; }
     .brand span { font-size: 0.72rem; color: var(--text-muted); }
 
-    .menu-btn-top {
+    .support-btn-top {
       background: var(--card-inner);
       border: 1px solid var(--border);
       color: #fff;
@@ -182,56 +81,20 @@
       align-items: center;
       gap: 6px;
       font-size: 0.85rem;
+      text-decoration: none;
     }
 
-    .container { max-width: 1200px; margin: 0 auto; padding: 0.8rem; }
-
-    .user-profile-header-card {
-      background: linear-gradient(135deg, #151d30, #0f1626);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 1rem;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
-    }
-    .user-welcome-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px dashed var(--border);
-      padding-bottom: 8px;
-      margin-bottom: 10px;
-    }
-    .user-welcome-row strong { color: #38bdf8; font-size: 0.95rem; }
-    .vip-badge-pill { font-size: 0.75rem; background: rgba(245, 158, 11, 0.15); color: var(--gold); padding: 2px 8px; border-radius: 6px; font-weight: bold; }
-    
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      text-align: center;
-    }
-    .stat-box {
-      background: #090d16;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 4px;
-    }
-    .stat-box span { display: block; font-size: 0.7rem; color: var(--text-muted); }
-    .stat-box strong { font-size: 0.95rem; font-weight: 800; }
-    .stat-box.balance strong { color: var(--gold); }
-    .stat-box.spent strong { color: #f43f5e; }
-    .stat-box.orders strong { color: #38bdf8; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 1rem 0.8rem; }
 
     .currency-bar {
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px;
+      padding: 14px;
       margin-bottom: 1rem;
       text-align: center;
     }
-    .currency-bar h3 { font-size: 0.88rem; margin-bottom: 8px; color: #e2e8f0; }
+    .currency-bar h3 { font-size: 0.88rem; margin-bottom: 10px; color: #e2e8f0; }
     .currency-options { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
     .curr-btn {
       flex: 1 1 45%;
@@ -239,25 +102,17 @@
       background: #1e293b;
       color: #cbd5e1;
       border: 1.5px solid transparent;
-      padding: 8px 6px;
+      padding: 9px 8px;
       border-radius: 10px;
       cursor: pointer;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
+      transition: all 0.2s;
     }
     .curr-btn.active {
       background: #1e3a8a;
       color: #60a5fa;
       border-color: #3b82f6;
-    }
-    .exchange-badge {
-      display: inline-block;
-      margin-top: 8px;
-      font-size: 0.78rem;
-      color: var(--accent);
-      background: rgba(16, 185, 129, 0.1);
-      padding: 3px 12px;
-      border-radius: 20px;
     }
 
     .filters-bar {
@@ -282,10 +137,10 @@
       background: #151d30;
       color: #94a3b8;
       border: 1px solid var(--border);
-      padding: 6px 12px;
+      padding: 6px 14px;
       border-radius: 8px;
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.8rem;
       white-space: nowrap;
     }
@@ -298,9 +153,8 @@
     }
     @media (min-width: 640px) {
       .services-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-      .curr-btn { flex: unset; }
       .filters-bar { flex-direction: row; justify-content: space-between; align-items: center; }
-      .search-input { width: 220px; }
+      .search-input { width: 240px; }
     }
 
     .service-card {
@@ -408,80 +262,10 @@
       font-weight: 700;
       font-size: 0.9rem;
       cursor: pointer;
+      transition: background 0.2s;
     }
+    .order-btn:hover { background: var(--primary-hover); }
     .order-btn:disabled { background: #475569; cursor: not-allowed; }
-
-    .sidebar-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.7);
-      backdrop-filter: blur(4px);
-      z-index: 250;
-      display: none;
-    }
-    .sidebar {
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      right: -300px;
-      width: 280px;
-      background: var(--card-bg);
-      border-left: 1px solid var(--border);
-      z-index: 260;
-      transition: right 0.3s ease;
-      display: flex;
-      flex-direction: column;
-      padding: 1.2rem;
-    }
-    .sidebar.open { right: 0; }
-    .sidebar-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 12px;
-    }
-    .sidebar-nav { display: flex; flex-direction: column; gap: 8px; }
-    .side-nav-btn {
-      background: var(--card-inner);
-      border: 1px solid var(--border);
-      color: #e2e8f0;
-      padding: 10px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      text-align: right;
-      font-size: 0.88rem;
-    }
-
-    .sidebar-support-box {
-      margin-top: auto;
-      background: var(--card-inner);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .support-link-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 8px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: bold;
-      text-decoration: none;
-      color: #fff;
-    }
-    .support-wa { background: #16a34a; }
-    .support-tg { background: #0284c7; }
 
     .modal {
       display: none;
@@ -516,15 +300,10 @@
       color: white;
       outline: none;
       font-size: 0.88rem;
-      transition: border-color 0.2s;
-    }
-    .form-group input:focus, .form-group textarea:focus {
-      border-color: #38bdf8;
     }
 
     .btn-submit {
       width: 100%;
-      background: var(--primary);
       color: white;
       border: none;
       padding: 11px;
@@ -533,32 +312,8 @@
       cursor: pointer;
       font-size: 0.92rem;
       margin-top: 6px;
-      transition: background 0.2s;
     }
-    .btn-submit:hover { background: var(--primary-hover); }
-    .btn-submit.deposit { background: var(--accent); color: #022c15; }
     .close-btn { width: 100%; background: transparent; border: 1px solid var(--border); color: #94a3b8; padding: 9px; border-radius: 8px; margin-top: 6px; cursor: pointer; font-size: 0.85rem; }
-
-    .order-history-card, .ticket-card {
-      background: var(--card-inner);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 8px;
-      font-size: 0.82rem;
-    }
-
-    .copy-chip {
-      background: #1e293b;
-      padding: 3px 8px;
-      border-radius: 6px;
-      color: #38bdf8;
-      cursor: pointer;
-      font-weight: bold;
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 0.8rem;
-    }
 
     #app-toast {
       position: fixed;
@@ -579,173 +334,66 @@
       max-width: 90%;
       text-align: center;
     }
-    #app-toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-    }
+    #app-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
   </style>
 </head>
 <body>
 
   <div id="app-toast"></div>
+  <div id="announcement-bar"></div>
 
-  <!-- 1. Authentication Gate -->
-  <div id="auth-gate">
-    <div class="gate-glass-card">
-      <div class="gate-logo-wrapper">
-        <img id="gate-store-logo" class="gate-logo" alt="Logo" style="display: none;">
-        <div id="gate-logo-fallback" class="gate-logo-fallback">⚡</div>
-        <h2 class="gate-title" id="auth-title">متجر أنس | Anas Store</h2>
-        <p class="gate-subtitle" id="auth-desc">المنصة الرقمية الأولى لشحن الحسابات والبطاقات</p>
-      </div>
-      
-      <div id="auth-error" style="color:var(--danger); font-size:0.8rem; margin-bottom:10px;"></div>
-
-      <div class="form-group" id="username-group" style="display:none;">
-        <label>اسم المستخدم (بدون مسافات):</label>
-        <input type="text" id="auth-username" placeholder="مثال: anas_ly">
-      </div>
-
-      <div class="form-group">
-        <label>البريد الإلكتروني:</label>
-        <input type="email" id="auth-email" placeholder="name@example.com">
-      </div>
-
-      <div class="form-group" id="password-group">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <label style="margin:0;">كلمة المرور:</label>
-          <span style="color:#38bdf8; font-size:0.75rem; cursor:pointer;" onclick="handleForgotPassword()">نسيت كلمة السر؟</span>
-        </div>
-        <input type="password" id="auth-pass" placeholder="••••••••">
-      </div>
-
-      <button class="btn-submit" id="auth-submit-btn" onclick="handleEmailAuth()">تسجيل الدخول</button>
-      
-      <div style="text-align:center; margin: 12px 0; color:var(--text-muted); font-size:0.8rem;">أو عبر حسابك المباشر</div>
-      
-      <button class="btn-submit" style="background:#ea4335;" onclick="handleGoogleAuth()">🌐 الدخول السريع عبر Google</button>
-
-      <div style="text-align:center; margin-top:14px;">
-        <span id="auth-toggle-text" style="color:#38bdf8; font-size:0.82rem; cursor:pointer;" onclick="toggleAuthMode()">ليس لديك حساب؟ اضغط هنا لإنشاء حساب جديد</span>
+  <header>
+    <div class="brand">
+      <img id="store-logo" class="brand-logo" alt="Logo">
+      <div>
+        <h1>متجر أنس | Anas Store</h1>
+        <span>⚡ المنصة الرقمية لشحن الحسابات والبطاقات</span>
       </div>
     </div>
+
+    <div style="display:flex; gap:8px;">
+      <a id="header-wa-btn" href="#" target="_blank" class="support-btn-top" style="border-color:#16a34a; color:#4ade80;">💬 واتساب</a>
+      <a id="header-tg-btn" href="#" target="_blank" class="support-btn-top" style="border-color:#0284c7; color:#38bdf8;">✈️ تليجرام</a>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Currency Rates & Selector -->
+    <div class="currency-bar">
+      <h3>اختر وسيلة الدفع لعرض الأسعار بها:</h3>
+      <div class="currency-options">
+        <button class="curr-btn active" onclick="setCurrency('usd', this)">💵 بالدولار ($)</button>
+        <button class="curr-btn" onclick="setCurrency('libyana', this)">📶 رصيد ليبيانا</button>
+        <button class="curr-btn" onclick="setCurrency('madar', this)">📡 رصيد مدار</button>
+        <button class="curr-btn" onclick="setCurrency('bank', this)">🏦 تحويل مصرفي</button>
+      </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+      <input type="text" class="search-input" id="search-box" placeholder="🔍 ابحث عن خدمة..." oninput="handleSearch()">
+      <div class="categories-list" id="category-filters">
+        <button class="cat-btn active" onclick="filterCategory('الكل', this)">الكل</button>
+      </div>
+    </div>
+
+    <!-- Services Grid -->
+    <div class="services-grid" id="services-container">
+      <div style="text-align: center; grid-column: 1/-1; padding: 30px; color: #94a3b8;">جاري تحميل الأسعار والخدمات...</div>
+    </div>
+
+    <footer style="text-align: center; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.8rem;">
+      <p>© متجر أنس - Anas Store. المنصة المعتمدة لشحن الألعاب والاشتراكات.</p>
+    </footer>
   </div>
 
-  <!-- 2. Main App Interface -->
-  <div id="main-app">
-    <div id="announcement-bar"></div>
-
-    <header>
-      <div class="brand">
-        <img id="store-logo" class="brand-logo" alt="Logo">
-        <div>
-          <h1>متجر أنس | Anas Store</h1>
-          <span>⚡ المنصة الرقمية لشحن الحسابات</span>
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <button class="menu-btn-top" onclick="toggleSidebar()">☰ القائمة</button>
-      </div>
-    </header>
-
-    <!-- Sidebar -->
-    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
-    <div class="sidebar" id="sidebar">
-      <div class="sidebar-header">
-        <div>
-          <strong id="side-username" style="color:#38bdf8;">@username</strong>
-          <div id="side-email" style="font-size:0.75rem; color:var(--text-muted);">user@email.com</div>
-        </div>
-        <button onclick="toggleSidebar()" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer;">✕</button>
-      </div>
-
-      <div class="sidebar-nav">
-        <button class="side-nav-btn" onclick="openDepositModal()">⏳ شحن رصيد المحفظة (قريباً)</button>
-        <button class="side-nav-btn" onclick="openOrdersModal()">📋 سجل طلباتي والأكواد</button>
-        <button class="side-nav-btn" onclick="openAffiliateModal()">🤝 رابط الإحالة والعمولة</button>
-        <button class="side-nav-btn" onclick="openTicketsModal()">🎫 التذاكر والدعم الفني</button>
-      </div>
-
-      <div class="sidebar-support-box">
-        <span style="font-size:0.75rem; color:var(--text-muted); text-align:center;">للدعم السريع والتواصل:</span>
-        <a id="side-wa-link" href="#" target="_blank" class="support-link-btn support-wa">💬 محادثة واتساب</a>
-        <a id="side-tg-link" href="#" target="_blank" class="support-link-btn support-tg">✈️ محادثة تلجرام</a>
-      </div>
-
-      <button class="side-nav-btn" style="border-color: #ef4444; color: #ef4444; margin-top: 10px;" onclick="logoutUser()">🚪 تسجيل الخروج</button>
-    </div>
-
-    <div class="container">
-
-      <!-- Top User Stats Card -->
-      <div class="user-profile-header-card" id="user-stats-card">
-        <div class="user-welcome-row">
-          <div>
-            <span>مرحباً بك:</span>
-            <strong id="card-username">@username</strong>
-          </div>
-          <span class="vip-badge-pill" id="card-vip">برونزي 👑</span>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-box balance" style="cursor:pointer;" onclick="openDepositModal()">
-            <span>نظام المحفظة</span>
-            <strong id="card-balance" style="font-size:0.85rem;">قريباً ⏳</strong>
-          </div>
-          <div class="stat-box spent">
-            <span>الطلب المباشر</span>
-            <strong id="card-spent" style="color:var(--accent); font-size:0.85rem;">واتس / تلجرام ✅</strong>
-          </div>
-          <div class="stat-box orders">
-            <span>عدد طلباتي</span>
-            <strong id="card-orders">0</strong>
-          </div>
-        </div>
-      </div>
-
-      <!-- Currency Rates & Selector -->
-      <div class="currency-bar">
-        <h3>اختر وسيلة الدفع لعرض الأسعار بها:</h3>
-        <div class="currency-options">
-          <button class="curr-btn active" onclick="setCurrency('usd', this)">💵 بالدولار ($)</button>
-          <button class="curr-btn" onclick="setCurrency('libyana', this)">📶 رصيد ليبيانا</button>
-          <button class="curr-btn" onclick="setCurrency('madar', this)">📡 رصيد مدار</button>
-          <button class="curr-btn" onclick="setCurrency('bank', this)">🏦 تحويل مصرفي</button>
-        </div>
-        <div class="exchange-badge" id="rate-badge">سعر العرض: بالدولار ($)</div>
-      </div>
-
-      <!-- Filters Bar -->
-      <div class="filters-bar">
-        <input type="text" class="search-input" id="search-box" placeholder="🔍 ابحث عن خدمة..." oninput="handleSearch()">
-        <div class="categories-list" id="category-filters">
-          <button class="cat-btn active" onclick="filterCategory('الكل', this)">الكل</button>
-        </div>
-      </div>
-
-      <!-- Services Grid -->
-      <div class="services-grid" id="services-container">
-        <div style="text-align: center; grid-column: 1/-1; padding: 30px; color: #94a3b8;">جاري تحميل الخدمات...</div>
-      </div>
-
-      <footer style="text-align: center; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.8rem;">
-        <p>© متجر أنس - Anas Store. المنصة المعتمدة.</p>
-      </footer>
-    </div>
-  </div>
-
-  <!-- Modals -->
+  <!-- Order Modal -->
   <div class="modal" id="order-modal">
     <div class="modal-content">
-      <h3>تأكيد طلب الخدمة 🚀</h3>
+      <h3>طلب الخدمة المباشر 🚀</h3>
       <div id="modal-summary" style="background:#0b0f19; padding:10px; border-radius:8px; font-size:0.85rem; line-height:1.5; border:1px solid var(--border); margin-bottom:10px;"></div>
       <div id="modal-service-instructions" style="background:rgba(56, 189, 248, 0.08); border-right:3px solid #38bdf8; padding:8px 10px; border-radius:6px; font-size:0.8rem; color:#bae6fd; margin-bottom:10px;"></div>
-
-      <div style="display:flex; gap:6px; margin-bottom: 10px;">
-        <input type="text" id="coupon-input" placeholder="كود الخصم (اختياري)" style="text-transform:uppercase; flex-grow:1; background:#0b0f19; border:1px solid var(--border); border-radius:8px; padding:7px; color:#fff; font-size:0.85rem;">
-        <button type="button" onclick="applyCoupon()" style="background:#ec4899; color:#fff; border:none; padding:7px 12px; border-radius:8px; font-weight:bold; cursor:pointer; font-size:0.85rem;">تطبيق</button>
-      </div>
-      <div id="coupon-msg" style="font-size:0.75rem; margin-bottom:8px;"></div>
 
       <div class="form-group" id="order-target-group">
         <label id="order-target-label">بيانات الحساب / المعرف المطلوب شحنه:</label>
@@ -758,75 +406,14 @@
       </div>
 
       <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
-        <button class="btn-submit" style="background: #16a34a; font-weight: 800;" onclick="submitOrderViaMessenger('whatsapp')">💬 إتمام الطلب عبر WhatsApp</button>
-        <button class="btn-submit" style="background: #0284c7; font-weight: 800;" onclick="submitOrderViaMessenger('telegram')">✈️ إتمام الطلب عبر Telegram</button>
+        <button class="btn-submit" style="background: #16a34a;" onclick="submitOrderViaMessenger('whatsapp')">💬 إتمام الطلب عبر WhatsApp</button>
+        <button class="btn-submit" style="background: #0284c7;" onclick="submitOrderViaMessenger('telegram')">✈️ إتمام الطلب عبر Telegram</button>
       </div>
       <button class="close-btn" onclick="closeModals()">إلغاء</button>
     </div>
   </div>
 
-  <div class="modal" id="deposit-modal">
-    <div class="modal-content" style="text-align: center;">
-      <h3 style="color:var(--gold);">⏳ نظام شحن المحفظة قريباً</h3>
-      <p style="font-size:0.88rem; color:var(--text-muted); line-height: 1.6; margin: 14px 0;">
-        نظام الدفع والشحن المسبق للمحفظة قيد التجهيز وسيتم تفعيله رسمياً في التحديث القادم.<br><br>
-        حالياً يمكنك طلب جميع الخدمات والألعاب مباشرة مع إمكانية الدفع عبر <strong>(ليبيانا، مدار، تحويل مصرفي، أو USDT)</strong> بالتواصل الفوري مع الدعم عبر واتساب وتلجرام! 🚀
-      </p>
-      <div style="display:flex; flex-direction:column; gap:8px; margin: 14px 0;">
-        <a id="deposit-wa-quick" href="#" target="_blank" class="support-link-btn support-wa">💬 تواصل للدفع والشحن عبر واتساب</a>
-        <a id="deposit-tg-quick" href="#" target="_blank" class="support-link-btn support-tg">✈️ تواصل للدفع والشحن عبر تلجرام</a>
-      </div>
-      <button class="close-btn" onclick="closeModals()">فهمت ذلك</button>
-    </div>
-  </div>
-
-  <div class="modal" id="orders-modal">
-    <div class="modal-content">
-      <h3>📋 سجل طلباتي والأكواد</h3>
-      <div id="my-orders-list">
-        <p style="color:var(--text-muted); text-align:center;">جاري تحميل طلباتك...</p>
-      </div>
-      <button class="close-btn" onclick="closeModals()">إغلاق</button>
-    </div>
-  </div>
-
-  <div class="modal" id="affiliate-modal">
-    <div class="modal-content">
-      <h3>🤝 برنامج الإحالة والتسويق بالعمولة</h3>
-      <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:10px;">
-        شارك رابط الإحالة الخاص بك مع أصدقائك، واحصل على عمولة بنسبة <strong style="color:var(--accent);" id="aff-rate-text">1%</strong> تضاف تلقائياً إلى رصيد محفظتك عن كل عملية شحن يقومون بها!
-      </p>
-
-      <div class="form-group">
-        <label>رابط الإحالة الخاص بك:</label>
-        <input type="text" id="my-affiliate-link" readonly style="color:#38bdf8; font-weight:bold;">
-      </div>
-      <button class="btn-submit" onclick="copyAffiliateLink()">📋 نسخ الرابط ومشاركته</button>
-      <button class="close-btn" onclick="closeModals()">إغلاق</button>
-    </div>
-  </div>
-
-  <div class="modal" id="tickets-modal">
-    <div class="modal-content">
-      <h3>🎫 التذاكر والدعم الفني</h3>
-      <div class="form-group">
-        <label>الموضوع:</label>
-        <input type="text" id="ticket-subject" placeholder="عنوان الاستفسار">
-      </div>
-      <div class="form-group">
-        <label>الرسالة:</label>
-        <textarea id="ticket-msg" rows="2" placeholder="اشرح مشكلتك..."></textarea>
-      </div>
-      <button class="btn-submit" onclick="submitTicket()">فتح التذكرة</button>
-
-      <h4 style="color:#e2e8f0; margin:14px 0 6px; font-size:0.9rem;">تذاكري السابقة:</h4>
-      <div id="my-tickets-list"></div>
-      <button class="close-btn" onclick="closeModals()">إغلاق</button>
-    </div>
-  </div>
-
   <script>
-    // حماية XSS لتعقيم النصوص
     function escapeHtml(str) {
       if (!str) return '';
       return String(str)
@@ -847,40 +434,15 @@
     };
 
     firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
     const db = firebase.firestore();
 
-    let currentUser = null;
-    let currentUserProfile = null;
-    let isRegisterMode = false;
-    let isDataInitialized = false;
-
     let services = [];
-    let coupons = [];
-    let appliedDiscount = 0;
-    let appliedCouponCode = "";
-
     let settings = {
       rateBank: 7.2,
       rateLibyana: 8.5,
       rateMadar: 8.7,
-      rateUsdt: 1.0,
-      bankDetails: [],
-      phoneLibyana: [],
-      phoneMadar: [],
-      usdtWallets: [],
-      binanceIds: [],
       waPhone: "218910000000",
       tgUser: "AnasStore",
-      tgBotToken: "",
-      tgChatId: "",
-      vipSilverMin: 50,
-      vipSilverDisc: 1.5,
-      vipGoldMin: 150,
-      vipGoldDisc: 2.5,
-      vipDiamondMin: 400,
-      vipDiamondDisc: 4.0,
-      affiliatePercent: 1.0,
       logoUrl: "",
       noticeText: ""
     };
@@ -891,21 +453,6 @@
     let searchQuery = '';
     let pendingOrderServiceId = null;
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const referralCode = urlParams.get('ref');
-
-    db.collection("settings").doc("main").get().then((docSnapshot) => {
-      if (docSnapshot.exists) {
-        const data = docSnapshot.data();
-        if (data.logoUrl) {
-          const gateLogo = document.getElementById('gate-store-logo');
-          gateLogo.src = encodeURI(data.logoUrl);
-          gateLogo.style.display = 'block';
-          document.getElementById('gate-logo-fallback').style.display = 'none';
-        }
-      }
-    });
-
     function showToast(messageText, isError = false) {
       const toast = document.getElementById('app-toast');
       toast.innerText = messageText;
@@ -914,355 +461,60 @@
       setTimeout(() => toast.classList.remove('show'), 3500);
     }
 
-    async function sendTelegramNotification(notificationText) {
-      try {
-        let token = settings.tgBotToken;
-        let chatId = settings.tgChatId;
+    // الربط مع لوحة التحكم لتحديث أسعار الصرف والخدمات والشعار
+    db.collection("settings").doc("main").onSnapshot((docSnapshot) => {
+      if (docSnapshot.exists) {
+        const data = docSnapshot.data();
+        settings = {
+          rateBank: data.rateBank || 7.2,
+          rateLibyana: data.rateLibyana || 8.5,
+          rateMadar: data.rateMadar || 8.7,
+          waPhone: data.waPhone || "218910000000",
+          tgUser: data.tgUser || "AnasStore",
+          logoUrl: data.logoUrl || "",
+          noticeText: data.noticeText || ""
+        };
 
-        if (!token || !chatId) {
-          const docSnapshot = await db.collection("settings").doc("main").get();
-          if (docSnapshot.exists) {
-            token = docSnapshot.data().tgBotToken;
-            chatId = docSnapshot.data().tgChatId;
-          }
+        document.getElementById('header-wa-btn').href = `https://wa.me/${settings.waPhone}`;
+        document.getElementById('header-tg-btn').href = `https://t.me/${settings.tgUser}`;
+
+        if (settings.logoUrl) {
+          const logoEl = document.getElementById('store-logo');
+          logoEl.src = encodeURI(settings.logoUrl);
+          logoEl.style.display = 'block';
         }
 
-        if (!token || !chatId) return;
-
-        const url = `https://api.telegram.org/bot${token}/sendMessage`;
-        await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text: notificationText
-          })
-        });
-      } catch (err) {
-        console.error('Telegram notification error:', err);
-      }
-    }
-
-    function calculateVipInfo(userTotalSpent) {
-      const spent = parseFloat(userTotalSpent) || 0;
-      if (spent >= (settings.vipDiamondMin || 400)) {
-        return { name: 'ماسي 💎', discount: settings.vipDiamondDisc || 4.0 };
-      } else if (spent >= (settings.vipGoldMin || 150)) {
-        return { name: 'ذهبي 🥇', discount: settings.vipGoldDisc || 2.5 };
-      } else if (spent >= (settings.vipSilverMin || 50)) {
-        return { name: 'فضي 🥈', discount: settings.vipSilverDisc || 1.5 };
-      }
-      return { name: 'برونزي 🥉', discount: 0 };
-    }
-
-    auth.onAuthStateChanged(async (authUser) => {
-      const gate = document.getElementById('auth-gate');
-      const app = document.getElementById('main-app');
-
-      if (authUser) {
-        const isGoogleUser = authUser.providerData.some(p => p.providerId === 'google.com');
-        if (!authUser.emailVerified && !isGoogleUser) {
-          currentUser = null;
-          currentUserProfile = null;
-          gate.style.display = 'flex';
-          app.style.display = 'none';
-          document.getElementById('auth-error').innerHTML = `
-            ⚠️ بريدك الإلكتروني غير مفعّل بعد!<br>
-            تفقد صندوق الوارد أو البريد غير الهام (Spam) واضغط رابط التأكيد.<br>
-            <button type="button" onclick="resendVerificationLink()" style="background:none; border:none; color:#38bdf8; text-decoration:underline; cursor:pointer; font-weight:bold; margin-top:5px; font-size:0.8rem;">إعادة إرسال رابط التفعيل</button>
-          `;
-          return;
+        const noticeEl = document.getElementById('announcement-bar');
+        if (settings.noticeText) {
+          noticeEl.innerText = settings.noticeText;
+          noticeEl.style.display = 'block';
+        } else {
+          noticeEl.style.display = 'none';
         }
 
-        currentUser = authUser;
-        gate.style.display = 'none';
-        app.style.display = 'block';
-
-        db.collection("users").doc(authUser.uid).onSnapshot((docSnapshot) => {
-          if (docSnapshot.exists) {
-            currentUserProfile = docSnapshot.data();
-            updateUserUI();
-          } else {
-            createUserProfile(authUser);
-          }
-        });
-
-        if (!isDataInitialized) {
-          initData();
-          isDataInitialized = true;
-        }
-      } else {
-        currentUser = null;
-        currentUserProfile = null;
-        gate.style.display = 'flex';
-        app.style.display = 'none';
-        document.getElementById('sidebar').classList.remove('open');
-        document.getElementById('sidebar-overlay').style.display = 'none';
+        renderServices();
       }
     });
 
-    async function createUserProfile(authUser, customUsername = null) {
-      let username = customUsername;
-      if (!username) {
-        username = (authUser.email ? authUser.email.split('@')[0] : 'user') + '_' + Math.floor(1000 + Math.random() * 9000);
-      }
-      username = username.toLowerCase().replace(/[^a-z0-9_]/g, '');
-
-      let referredByUid = null;
-      if (referralCode) {
-        const uCheck = await db.collection("usernames").doc(referralCode.toLowerCase()).get();
-        if (uCheck.exists) referredByUid = uCheck.data().uid;
-      }
-
-      const userDoc = {
-        uid: authUser.uid,
-        username: username,
-        email: authUser.email || '',
-        balance: 0.0,
-        totalSpent: 0.0,
-        ordersCount: 0,
-        referredBy: referredByUid,
-        createdAt: Date.now()
-      };
-
-      await db.collection("users").doc(authUser.uid).set(userDoc, { merge: true });
-      await db.collection("usernames").doc(username).set({ uid: authUser.uid });
-    }
-
-    function updateUserUI() {
-      if (!currentUserProfile) return;
-      const vip = calculateVipInfo(currentUserProfile.totalSpent);
-
-      document.getElementById('card-username').innerText = `@${currentUserProfile.username || 'مستخدم'}`;
-      document.getElementById('card-orders').innerText = currentUserProfile.ordersCount || 0;
-      document.getElementById('card-vip').innerText = `${vip.name} (خصم ${vip.discount}%)`;
-
-      document.getElementById('side-username').innerText = `@${currentUserProfile.username || 'مستخدم'}`;
-      document.getElementById('side-email').innerText = currentUserProfile.email || '';
-
-      const affLink = `${window.location.origin}${window.location.pathname}?ref=${currentUserProfile.username}`;
-      document.getElementById('my-affiliate-link').value = affLink;
-      document.getElementById('aff-rate-text').innerText = `${settings.affiliatePercent || 1.0}%`;
-    }
-
-    function toggleAuthMode() {
-      isRegisterMode = !isRegisterMode;
-      document.getElementById('auth-title').innerText = isRegisterMode ? 'إنشاء حساب جديد' : 'متجر أنس | Anas Store';
-      document.getElementById('auth-desc').innerText = isRegisterMode ? 'قم بإنشاء حسابك للانضمام للمتجر' : 'المنصة الرقمية الأولى لشحن الحسابات والبطاقات';
-      document.getElementById('auth-submit-btn').innerText = isRegisterMode ? 'إنشاء الحساب والدخول' : 'تسجيل الدخول';
-      document.getElementById('auth-toggle-text').innerText = isRegisterMode ? 'لديك حساب بالفعل؟ سجل دخول' : 'ليس لديك حساب؟ اضغط هنا لإنشاء حساب جديد';
-      document.getElementById('username-group').style.display = isRegisterMode ? 'block' : 'none';
-      document.getElementById('auth-error').innerText = '';
-    }
-
-    async function handleEmailAuth() {
-      const email = document.getElementById('auth-email').value.trim();
-      const pass = document.getElementById('auth-pass').value.trim();
-      const username = document.getElementById('auth-username').value.trim().toLowerCase();
-      const errBox = document.getElementById('auth-error');
-      errBox.innerText = '';
-
-      if (!email || !pass) { errBox.innerText = 'يرجى كتابة البريد وكلمة المرور'; return; }
-
-      if (isRegisterMode) {
-        if (!username || username.length < 3) { errBox.innerText = 'اسم المستخدم يجب أن يكون 3 حروف على الأقل'; return; }
-        const uDoc = await db.collection("usernames").doc(username).get();
-        if (uDoc.exists) { errBox.innerText = 'اسم المستخدم مأخوذ بالفعل!'; return; }
-
-        try {
-          const res = await auth.createUserWithEmailAndPassword(email, pass);
-          await createUserProfile(res.user, username);
-          await res.user.sendEmailVerification();
-          await auth.signOut();
-          showToast('📧 تم إرسال رابط تأكيد إلى بريدك! يرجى تأكيده أولاً.');
-          errBox.innerHTML = '<span style="color:#10b981;">✅ تم إنشاء الحساب! أرسلنا رابط تفعيل إلى بريدك الإلكتروني. افتح الرسالة واضغط على الرابط ثم سجل دخولك.</span>';
-          toggleAuthMode();
-        } catch (e) { 
-          errBox.innerText = e.message; 
-        }
-      } else {
-        try {
-          const res = await auth.signInWithEmailAndPassword(email, pass);
-          if (!res.user.emailVerified) {
-            await auth.signOut();
-            errBox.innerHTML = `
-              ⚠️ هذا الحساب غير مفعّل بعد!<br>
-              يرجى فتح بريدك الإلكتروني والضغط على رابط التفعيل.<br>
-              <button type="button" onclick="resendVerificationLinkForEmail('${email}', '${pass}')" style="background:none; border:none; color:#38bdf8; text-decoration:underline; cursor:pointer; font-weight:bold; margin-top:5px; font-size:0.8rem;">إعادة إرسال رابط التفعيل لهذا البريد</button>
-            `;
-            return;
-          }
-          showToast('✅ مرحباً بك مجدداً!');
-        } catch (e) { 
-          errBox.innerText = 'البريد أو كلمة المرور غير صحيحة!'; 
-        }
-      }
-    }
-
-    async function resendVerificationLinkForEmail(email, pass) {
-      try {
-        const res = await auth.signInWithEmailAndPassword(email, pass);
-        await res.user.sendEmailVerification();
-        await auth.signOut();
-        showToast('📧 تم إعادة إرسال رابط التفعيل لبريدك بنجاح!');
-      } catch (err) {
-        showToast('تعذر الإرسال: ' + err.message, true);
-      }
-    }
-
-    async function handleGoogleAuth() {
-      const provider = new firebase.auth.GoogleAuthProvider();
-      try {
-        const res = await auth.signInWithPopup(provider);
-        const docSnapshot = await db.collection("users").doc(res.user.uid).get();
-        if (!docSnapshot.exists) await createUserProfile(res.user);
-        showToast('✅ تم الدخول بحساب Google بنجاح!');
-      } catch (e) {
-        document.getElementById('auth-error').innerText = e.message;
-      }
-    }
-
-    async function handleForgotPassword() {
-      const email = document.getElementById('auth-email').value.trim();
-      if (!email) {
-        showToast('اكتب بريدك الإلكتروني في الخانة أولاً، ثم اضغط على "نسيت كلمة السر"', true);
-        return;
-      }
-
-      try {
-        await auth.sendPasswordResetEmail(email);
-        showToast('📧 تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني!');
-      } catch (err) {
-        let msg = err.message;
-        if (err.code === 'auth/user-not-found') msg = 'هذا البريد غير مسجل لدينا في المتجر!';
-        else if (err.code === 'auth/invalid-email') msg = 'صيغة البريد الإلكتروني غير صحيحة!';
-        showToast(msg, true);
-      }
-    }
-
-    function logoutUser() { 
-      auth.signOut();
-      showToast('تم تسجيل الخروج وقفل المتجر.');
-    }
-
-    function toggleSidebar() {
-      const side = document.getElementById('sidebar');
-      const overlay = document.getElementById('sidebar-overlay');
-      if (side.classList.contains('open')) {
-        side.classList.remove('open');
-        overlay.style.display = 'none';
-      } else {
-        side.classList.add('open');
-        overlay.style.display = 'block';
-      }
-    }
-
-    function initData() {
-      db.collection("settings").doc("main").onSnapshot((docSnapshot) => {
-        if (docSnapshot.exists) {
-          const data = docSnapshot.data();
-          settings = {
-            rateBank: data.rateBank || 7.2,
-            rateLibyana: data.rateLibyana || data.rateCard || 8.5,
-            rateMadar: data.rateMadar || data.rateCard || 8.7,
-            rateUsdt: data.rateUsdt || 1.0,
-            bankDetails: Array.isArray(data.bankDetails) ? data.bankDetails : (data.bankDetails ? [data.bankDetails] : []),
-            phoneLibyana: Array.isArray(data.phoneLibyana) ? data.phoneLibyana : (data.phoneLibyana ? [data.phoneLibyana] : []),
-            phoneMadar: Array.isArray(data.phoneMadar) ? data.phoneMadar : (data.phoneMadar ? [data.phoneMadar] : []),
-            usdtWallets: Array.isArray(data.usdtWallets) ? data.usdtWallets : (data.usdtWallets ? [data.usdtWallets] : []),
-            binanceIds: Array.isArray(data.binanceIds) ? data.binanceIds : (data.binanceIds ? [data.binanceIds] : []),
-            waPhone: data.waPhone || "218910000000",
-            tgUser: data.tgUser || "AnasStore",
-            tgBotToken: data.tgBotToken || "",
-            tgChatId: data.tgChatId || "",
-            vipSilverMin: data.vipSilverMin || 50,
-            vipSilverDisc: data.vipSilverDisc || 1.5,
-            vipGoldMin: data.vipGoldMin || 150,
-            vipGoldDisc: data.vipGoldDisc || 2.5,
-            vipDiamondMin: data.vipDiamondMin || 400,
-            vipDiamondDisc: data.vipDiamondDisc || 4.0,
-            affiliatePercent: data.affiliatePercent || 1.0,
-            logoUrl: data.logoUrl || "",
-            noticeText: data.noticeText || ""
-          };
-
-          updateRateBadge();
-
-          document.getElementById('side-wa-link').href = `https://wa.me/${settings.waPhone}`;
-          document.getElementById('side-tg-link').href = `https://t.me/${settings.tgUser}`;
-          document.getElementById('deposit-wa-quick').href = `https://wa.me/${settings.waPhone}`;
-          document.getElementById('deposit-tg-quick').href = `https://t.me/${settings.tgUser}`;
-
-          if (settings.logoUrl) {
-            const logoEl = document.getElementById('store-logo');
-            logoEl.src = encodeURI(settings.logoUrl);
-            logoEl.style.display = 'block';
-
-            const gateLogo = document.getElementById('gate-store-logo');
-            gateLogo.src = encodeURI(settings.logoUrl);
-            gateLogo.style.display = 'block';
-            document.getElementById('gate-logo-fallback').style.display = 'none';
-          }
-
-          const noticeEl = document.getElementById('announcement-bar');
-          if (settings.noticeText) {
-            noticeEl.innerText = settings.noticeText; // استخدام innerText لمنع حقن HTML
-            noticeEl.style.display = 'block';
-          } else {
-            noticeEl.style.display = 'none';
-          }
-
-          if (currentUserProfile) updateUserUI();
-          renderServices();
-        }
-      });
-
-      db.collection("services").onSnapshot((snapshot) => {
-        services = [];
-        snapshot.forEach((docSnapshot) => services.push({ id: docSnapshot.id, ...docSnapshot.data() }));
-        buildCategories();
-        renderServices();
-      });
-
-      db.collection("coupons").onSnapshot((snapshot) => {
-        coupons = [];
-        snapshot.forEach((docSnapshot) => coupons.push({ id: docSnapshot.id, ...docSnapshot.data() }));
-      });
-    }
+    db.collection("services").onSnapshot((snapshot) => {
+      services = [];
+      snapshot.forEach((docSnapshot) => services.push({ id: docSnapshot.id, ...docSnapshot.data() }));
+      buildCategories();
+      renderServices();
+    });
 
     function setCurrency(mode, btnElement) {
       currentCurrency = mode;
       document.querySelectorAll('.curr-btn').forEach((b) => b.classList.remove('active'));
       btnElement.classList.add('active');
-      updateRateBadge();
       renderServices();
     }
 
-    function updateRateBadge() {
-      const badge = document.getElementById('rate-badge');
-      if (currentCurrency === 'usd') badge.innerText = `سعر العرض: بالدولار ($)`;
-      else if (currentCurrency === 'libyana') badge.innerText = `1$ = ${settings.rateLibyana} د.ل (ليبيانا)`;
-      else if (currentCurrency === 'madar') badge.innerText = `1$ = ${settings.rateMadar} د.ل (مدار)`;
-      else if (currentCurrency === 'bank') badge.innerText = `1$ = ${settings.rateBank} د.ل (مصرفي)`;
-    }
-
     function formatPrice(usdPrice) {
-      let finalUsd = usdPrice;
-      let totalDiscountPercent = appliedDiscount;
-
-      if (currentUserProfile) {
-        const vip = calculateVipInfo(currentUserProfile.totalSpent);
-        totalDiscountPercent += vip.discount;
-      }
-
-      if (totalDiscountPercent > 0) {
-        finalUsd = usdPrice - (usdPrice * (totalDiscountPercent / 100));
-      }
-
-      if (currentCurrency === 'usd') return { val: finalUsd.toFixed(2), symbol: '$', rawUsd: finalUsd };
-      if (currentCurrency === 'libyana') return { val: (finalUsd * settings.rateLibyana).toFixed(1), symbol: 'د.ل ليبيانا', rawUsd: finalUsd };
-      if (currentCurrency === 'madar') return { val: (finalUsd * settings.rateMadar).toFixed(1), symbol: 'د.ل مدار', rawUsd: finalUsd };
-      return { val: (finalUsd * settings.rateBank).toFixed(1), symbol: 'د.ل مصرفي', rawUsd: finalUsd };
+      if (currentCurrency === 'usd') return { val: usdPrice.toFixed(2), symbol: '$', rawUsd: usdPrice };
+      if (currentCurrency === 'libyana') return { val: (usdPrice * settings.rateLibyana).toFixed(1), symbol: 'د.ل ليبيانا', rawUsd: usdPrice };
+      if (currentCurrency === 'madar') return { val: (usdPrice * settings.rateMadar).toFixed(1), symbol: 'د.ل مدار', rawUsd: usdPrice };
+      return { val: (usdPrice * settings.rateBank).toFixed(1), symbol: 'د.ل مصرفي', rawUsd: usdPrice };
     }
 
     function buildCategories() {
@@ -1343,10 +595,9 @@
           item.packages.forEach((pkg, idx) => {
             const p = formatPrice(pkg.priceUsd);
             const isSel = idx === currentPkgIndex ? 'selected' : '';
-            const autoBadge = pkg.isAutoDelivery ? ' ⚡' : '';
             packagesHtml += `
               <div class="pkg-chip ${isSel}" onclick="${isAvailable ? `selectPkg('${item.id}',${idx})` : ''}">
-                <span class="pkg-chip-name">${escapeHtml(pkg.name)}${autoBadge}</span>
+                <span class="pkg-chip-name">${escapeHtml(pkg.name)}</span>
                 <span class="pkg-chip-price">${p.val} <small style="font-size:0.75rem;">${p.symbol}</small></span>
               </div>
             `;
@@ -1358,7 +609,7 @@
         const priceObj = formatPrice(selPkg.priceUsd);
 
         container.innerHTML += `
-          <div class="service-card ${isAvailable ? '' : 'disabled'}" id="card-${item.id}">
+          <div class="service-card" id="card-${item.id}">
             <div class="status-badge ${isAvailable ? 'avail' : 'unavail'}">
               ${isAvailable ? 'متوفرة' : 'متوقفة'}
             </div>
@@ -1366,7 +617,7 @@
             <div class="service-body">
               <div class="service-header">
                 <span class="service-category">${escapeHtml(item.category || 'خدمة')}</span>
-                ${selPkg.isAutoDelivery ? `<span class="delivery-time-badge" style="color:#10b981; background:rgba(16,185,129,0.1);">⚡ تسليم فوري للأكواد</span>` : (item.deliveryTime ? `<span class="delivery-time-badge">⚡ ${escapeHtml(item.deliveryTime)}</span>` : '')}
+                ${item.deliveryTime ? `<span class="delivery-time-badge">⚡ ${escapeHtml(item.deliveryTime)}</span>` : ''}
               </div>
               <h2 class="service-title">${escapeHtml(item.title)}</h2>
 
@@ -1403,10 +654,6 @@
 
     function triggerOrder(serviceId) {
       pendingOrderServiceId = serviceId;
-      appliedDiscount = 0;
-      appliedCouponCode = "";
-      document.getElementById('coupon-input').value = '';
-      document.getElementById('coupon-msg').innerText = '';
       updateOrderModalView();
       document.getElementById('order-modal').style.display = 'flex';
     }
@@ -1417,42 +664,23 @@
       const selectedPkg = service.packages[pkgIndex];
       const p = formatPrice(selectedPkg.priceUsd);
 
-      const vip = calculateVipInfo(currentUserProfile ? currentUserProfile.totalSpent : 0);
-
       document.getElementById('modal-summary').innerHTML = `
         <strong>الخدمة:</strong> ${escapeHtml(service.title)}<br>
         <strong>الباقة:</strong> ${escapeHtml(selectedPkg.name)}<br>
-        <strong>السعر المقدر:</strong> <span style="color:#10b981; font-weight:bold;">${p.val} ${p.symbol}</span> ($${p.rawUsd.toFixed(2)})<br>
-        <span style="font-size:0.75rem; color:#94a3b8;">طرق الدفع المتاحة: ليبيانا / مدار / تحويل مصرفي / USDT</span>
-        ${vip.discount > 0 ? `<div style="color:var(--gold); font-size:0.78rem;">🎉 تم تطبيق خصم رتبة ${vip.name} (${vip.discount}%)</div>` : ''}
+        <strong>السعر:</strong> <span style="color:#10b981; font-weight:bold;">${p.val} ${p.symbol}</span> ($${p.rawUsd.toFixed(2)})<br>
+        <span style="font-size:0.75rem; color:#94a3b8;">طرق الدفع المتاحة: ليبيانا / مدار / تحويل مصرفي</span>
       `;
 
       const instBox = document.getElementById('modal-service-instructions');
       instBox.innerHTML = `<strong>📌 شروط وطريقة شحن (${escapeHtml(service.title)}):</strong><br>${escapeHtml(service.notes || 'يرجى تزويدنا بالمعرف المطلوب للشحن بدقة.')}`;
-      document.getElementById('order-target-group').style.display = 'block';
-      document.getElementById('order-notes-group').style.display = 'block';
       document.getElementById('order-target').placeholder = `أدخل المطلوب لشحن ${escapeHtml(service.title)}...`;
     }
 
-    function applyCoupon() {
-      const code = document.getElementById('coupon-input').value.trim().toUpperCase();
-      const match = coupons.find((c) => c.code === code);
-      if (match) {
-        appliedDiscount = match.discount;
-        appliedCouponCode = match.code;
-        document.getElementById('coupon-msg').innerHTML = `<span style="color:#10b981;">✅ تم تفعيل خصم ${match.discount}% (${escapeHtml(appliedCouponCode)})</span>`;
-        updateOrderModalView();
-      } else {
-        document.getElementById('coupon-msg').innerHTML = `<span style="color:#ef4444;">❌ الكوبون غير صحيح</span>`;
-      }
-    }
-
-    async function submitOrderViaMessenger(platform) {
+    function submitOrderViaMessenger(platform) {
       const service = services.find((s) => s.id === pendingOrderServiceId);
       const pkgIndex = selectedPackages[pendingOrderServiceId] || 0;
       const selectedPkg = service.packages[pkgIndex];
       const p = formatPrice(selectedPkg.priceUsd);
-      const costUsd = p.rawUsd;
 
       let target = document.getElementById('order-target').value.trim();
       const notes = document.getElementById('order-notes').value.trim();
@@ -1462,181 +690,22 @@
         return;
       }
 
-      try {
-        const newOrderRef = db.collection("orders").doc();
-        await newOrderRef.set({
-          orderId: newOrderRef.id,
-          uid: currentUser ? currentUser.uid : 'guest',
-          username: currentUserProfile ? currentUserProfile.username : 'visitor',
-          userEmail: currentUser ? (currentUser.email || '') : '',
-          serviceId: service.id,
-          serviceTitle: service.title,
-          packageName: selectedPkg.name,
-          costUsd: costUsd,
-          targetInfo: target,
-          clientNotes: notes,
-          paymentMethodRequested: currentCurrency,
-          status: 'pending',
-          createdAt: Date.now()
-        });
-
-        if (currentUser) {
-          db.collection("users").doc(currentUser.uid).update({
-            ordersCount: firebase.firestore.FieldValue.increment(1)
-          });
-        }
-
-        sendTelegramNotification(
-          `📦 طلب شراء جديد!\n` +
-          `المنصة: ${platform.toUpperCase()}\n` +
-          `الزبون: @${currentUserProfile ? currentUserProfile.username : 'زائر'}\n` +
-          `الخدمة: ${service.title} (${selectedPkg.name})\n` +
-          `المعرف: ${target}\n` +
-          `السعر: ${p.val} ${p.symbol} ($${costUsd.toFixed(2)})`
-        );
-      } catch (err) {
-        console.error('Order logging error:', err);
-      }
-
       const messageText = 
-        `السلام عليكم، أود إتمام طلب من موقع Anas Store 🚀\n\n` +
+        `السلام عليكم، أود طلب الخدمة التالية من Anas Store 🚀\n\n` +
         `📦 الخدمة: ${service.title}\n` +
         `📋 الباقة: ${selectedPkg.name}\n` +
-        `💵 السعر: ${p.val} ${p.symbol} ($${costUsd.toFixed(2)})\n` +
+        `💵 السعر: ${p.val} ${p.symbol} ($${p.rawUsd.toFixed(2)})\n` +
         `🎯 المعرف/الحساب: ${target}\n` +
         (notes ? `📝 ملاحظة: ${notes}\n` : '') +
-        (appliedCouponCode ? `🎟️ كوبون خصم: ${appliedCouponCode}\n` : '') +
-        `👤 حسابي في الموقع: @${currentUserProfile ? currentUserProfile.username : 'مستخدم'}\n\n` +
-        `يرجى تزويدي ببيانات الدفع للتأكيد والشحن.`;
+        `\nيرجى تزويدي ببيانات الدفع للتأكيد للشحن.`;
 
       closeModals();
 
       if (platform === 'whatsapp') {
-        const waUrl = `https://wa.me/${settings.waPhone}?text=${encodeURIComponent(messageText)}`;
-        window.open(waUrl, '_blank');
+        window.open(`https://wa.me/${settings.waPhone}?text=${encodeURIComponent(messageText)}`, '_blank');
       } else {
-        const tgUrl = `https://t.me/${settings.tgUser}?text=${encodeURIComponent(messageText)}`;
-        window.open(tgUrl, '_blank');
+        window.open(`https://t.me/${settings.tgUser}?text=${encodeURIComponent(messageText)}`, '_blank');
       }
-    }
-
-    function openDepositModal() {
-      document.getElementById('deposit-modal').style.display = 'flex';
-      toggleSidebar();
-    }
-
-    function openOrdersModal() {
-      document.getElementById('orders-modal').style.display = 'flex';
-      toggleSidebar();
-
-      db.collection("orders").where("uid", "==", currentUser.uid).onSnapshot((snap) => {
-        const box = document.getElementById('my-orders-list');
-        box.innerHTML = '';
-        if (snap.empty) {
-          box.innerHTML = '<p style="color:var(--text-muted); text-align:center;">ليس لديك طلبات سابقة.</p>';
-          return;
-        }
-
-        let userOrders = [];
-        snap.forEach((docSnapshot) => userOrders.push({ id: docSnapshot.id, ...docSnapshot.data() }));
-        userOrders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-        userOrders.forEach((ord) => {
-          let stBadge = '<span style="color:#f59e0b;">⏳ قيد المراجعة</span>';
-          if (ord.status === 'in_progress') stBadge = '<span style="color:#38bdf8;">⚙️ قيد التنفيذ</span>';
-          if (ord.status === 'completed') stBadge = '<span style="color:#10b981;">✅ مكتمل</span>';
-          if (ord.status === 'cancelled') stBadge = '<span style="color:#ef4444;">❌ ملغي</span>';
-
-          box.innerHTML += `
-            <div class="order-history-card">
-              <div style="display:flex; justify-content:space-between;">
-                <strong>${escapeHtml(ord.serviceTitle)} (${escapeHtml(ord.packageName)})</strong>
-                <span>${stBadge}</span>
-              </div>
-              <div style="color:var(--text-muted); margin:4px 0;">القيمة: $${ord.costUsd.toFixed(2)} | الحساب: ${escapeHtml(ord.targetInfo)}</div>
-              ${ord.deliveredCode ? `
-                <div style="background:#0b0f19; padding:6px 10px; border-radius:6px; margin-top:5px; border:1px dashed #10b981;">
-                  <span style="color:#10b981; font-weight:bold;">📦 الكود المسلم:</span> 
-                  <strong style="color:#fff; user-select:all;">${escapeHtml(ord.deliveredCode)}</strong>
-                  <span class="copy-chip" onclick="copyText('${escapeHtml(ord.deliveredCode)}')">نسخ</span>
-                </div>
-              ` : ''}
-            </div>
-          `;
-        });
-      }, (err) => {
-        document.getElementById('my-orders-list').innerHTML = `<p style="color:var(--danger); text-align:center;">تعذر تحميل الطلبات: ${escapeHtml(err.message)}</p>`;
-      });
-    }
-
-    function openAffiliateModal() {
-      document.getElementById('affiliate-modal').style.display = 'flex';
-      toggleSidebar();
-    }
-
-    function copyAffiliateLink() {
-      const linkInput = document.getElementById('my-affiliate-link');
-      navigator.clipboard.writeText(linkInput.value).then(() => {
-        showToast('تم نسخ رابط الإحالة بنجاح!');
-      });
-    }
-
-    function openTicketsModal() {
-      document.getElementById('tickets-modal').style.display = 'flex';
-      toggleSidebar();
-
-      db.collection("tickets").where("uid", "==", currentUser.uid).onSnapshot((snap) => {
-        const box = document.getElementById('my-tickets-list');
-        box.innerHTML = '';
-        if (snap.empty) {
-          box.innerHTML = '<p style="color:var(--text-muted); text-align:center;">لا توجد تذاكر.</p>';
-          return;
-        }
-
-        let userTickets = [];
-        snap.forEach((docSnapshot) => userTickets.push({ id: docSnapshot.id, ...docSnapshot.data() }));
-        userTickets.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-        userTickets.forEach((t) => {
-          box.innerHTML += `
-            <div class="ticket-card">
-              <div style="display:flex; justify-content:space-between;">
-                <strong>${escapeHtml(t.subject)}</strong>
-                <span>${t.status === 'answered' ? '✅ تم الرد' : '⏳ قيد المراجعة'}</span>
-              </div>
-              <div style="color:var(--text-muted); margin:4px 0;">${escapeHtml(t.message)}</div>
-              ${t.reply ? `<div style="background:#0b0f19; padding:5px 8px; border-radius:6px; color:#38bdf8;"><strong>رد الإدارة:</strong> ${escapeHtml(t.reply)}</div>` : ''}
-            </div>
-          `;
-        });
-      });
-    }
-
-    async function submitTicket() {
-      const subject = document.getElementById('ticket-subject').value.trim();
-      const message = document.getElementById('ticket-msg').value.trim();
-      if (!subject || !message) { showToast('يرجى كتابة الموضوع والرسالة', true); return; }
-
-      await db.collection("tickets").add({
-        uid: currentUser.uid,
-        username: currentUserProfile.username,
-        userEmail: currentUser.email || '',
-        subject,
-        message,
-        reply: '',
-        status: 'open',
-        createdAt: Date.now()
-      });
-
-      document.getElementById('ticket-subject').value = '';
-      document.getElementById('ticket-msg').value = '';
-      showToast('✅ تم فتح التذكرة بنجاح');
-      sendTelegramNotification(`🎫 تذكرة جديدة!\nالزبون: @${currentUserProfile.username}\nالموضوع: ${subject}`);
-    }
-
-    function copyText(val) {
-      if (!val) return;
-      navigator.clipboard.writeText(val).then(() => showToast('تم النسخ بنجاح!'));
     }
 
     function closeModals() {
@@ -1645,3 +714,4 @@
   </script>
 </body>
 </html>
+
