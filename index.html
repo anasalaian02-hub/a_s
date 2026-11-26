@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>قائمة أسعار متجر أنس | Anas Store</title>
-  <meta name="description" content="قائمة أسعار الخدمات الرقمية والاشتراكات والألعاب في متجر أنس.">
+  <title>متجر أنس | قائمة الأسعار والخدمات الرقمية</title>
+  <meta name="description" content="قائمة أسعار الخدمات الرقمية والباقات في متجر أنس.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -12,20 +12,37 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
   <style>
     :root {
-      --bg: #0b0f19;
-      --surface: #131b2e;
-      --surface-2: #0d1322;
-      --border: #23304a;
+      --bg: #f4f8fc;
+      --surface: #ffffff;
+      --surface-subtle: #eff6ff;
+      --border: #dbeafe;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-soft: #e0f2fe;
+      --accent: #059669;
+      --danger: #dc2626;
+      --wa: #16a34a;
+      --tg: #0284c7;
+      --shadow: 0 6px 22px -6px rgba(2, 132, 199, 0.1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-subtle: #0f172a;
+      --border: #1e293b;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --primary: #2563eb;
-      --primary-soft: rgba(37, 99, 235, 0.16);
-      --accent: #10b981;
-      --sky: #38bdf8;
-      --warn-bg: rgba(245, 158, 11, 0.08);
-      --warn-border: #f59e0b;
-      --warn-text: #fde68a;
-      --danger: #ef4444;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --primary-soft: rgba(56, 189, 248, 0.14);
+      --accent: #34d399;
+      --danger: #f87171;
+      --wa: #22c55e;
+      --tg: #38bdf8;
+      --shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
     }
 
     * {
@@ -39,33 +56,24 @@
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      line-height: 1.5;
-      -webkit-tap-highlight-color: transparent;
+      line-height: 1.55;
+      padding-bottom: 74px;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    #announcement-bar {
-      display: none;
-      background: linear-gradient(90deg, #1d4ed8, #0284c7);
-      color: #fff;
-      text-align: center;
-      padding: 8px 14px;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .topbar {
+    .header {
       position: sticky;
       top: 0;
-      z-index: 50;
-      background: rgba(19, 27, 46, 0.94);
-      backdrop-filter: blur(8px);
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
     }
 
-    .topbar-inner {
-      max-width: 1200px;
+    .header-inner {
+      max-width: 1160px;
       margin: 0 auto;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -76,144 +84,202 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
     }
 
     .brand-logo {
       display: none;
       width: 42px;
       height: 42px;
-      border-radius: 10px;
+      border-radius: 12px;
       object-fit: cover;
-      border: 1.5px solid var(--sky);
+      border: 1.5px solid var(--primary);
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      border: 1px solid var(--border);
     }
 
     .brand-title {
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       font-weight: 800;
-      color: var(--sky);
+      color: var(--text);
     }
 
     .brand-sub {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--muted);
     }
 
-    .top-actions {
+    .header-actions {
       display: flex;
-      gap: 8px;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .channel-link {
-      text-decoration: none;
+    .icon-btn, .pill-link {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
       font-size: 0.8rem;
       font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      transition: border-color 0.2s, transform 0.15s;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
     }
 
-    .channel-link:hover {
-      border-color: var(--sky);
-      transform: translateY(-1px);
+    .icon-btn:hover, .pill-link:hover {
+      border-color: var(--primary);
+      color: var(--primary);
     }
 
-    .channel-link.wa { color: #4ade80; border-color: rgba(74, 222, 128, 0.35); }
-    .channel-link.tg { color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); }
-
-    .container {
-      max-width: 1200px;
+    .main {
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 16px 14px 48px;
+      padding: 18px 16px 40px;
     }
 
-    .panel {
-      background: var(--surface);
+    .welcome-card {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-subtle) 100%);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      box-shadow: var(--shadow);
+      border-radius: 18px;
+      padding: 18px 20px;
       margin-bottom: 14px;
     }
 
-    .currency-title {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: #e2e8f0;
-      margin-bottom: 10px;
-      text-align: center;
-    }
-
-    .currency-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    @media (min-width: 640px) {
-      .currency-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .curr-btn {
-      background: var(--surface-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .curr-btn.active {
+    .welcome-badge {
+      display: inline-block;
       background: var(--primary-soft);
-      color: #93c5fd;
-      border-color: var(--primary);
+      color: var(--primary);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
     }
 
-    .controls-row {
+    .welcome-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .welcome-text {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .currency-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 16px;
     }
 
-    @media (min-width: 700px) {
-      .controls-row {
+    @media (min-width: 768px) {
+      .currency-card {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
       }
     }
 
-    .search-box {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 13px;
+    .currency-label {
+      font-size: 0.86rem;
+      font-weight: 800;
       color: var(--text);
-      font-size: 0.88rem;
-      outline: none;
     }
 
-    @media (min-width: 700px) {
-      .search-box {
-        max-width: 270px;
+    .currency-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    @media (min-width: 520px) {
+      .currency-group {
+        grid-template-columns: repeat(4, auto);
       }
     }
 
-    .search-box:focus {
-      border-color: var(--sky);
+    .curr-btn {
+      background: var(--surface-subtle);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
 
-    .categories-bar {
+    .curr-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 720px) {
+      .toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    @media (min-width: 720px) {
+      .search-input {
+        max-width: 280px;
+      }
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .categories-wrap {
       display: flex;
       gap: 6px;
       overflow-x: auto;
@@ -221,7 +287,7 @@
       scrollbar-width: none;
     }
 
-    .categories-bar::-webkit-scrollbar {
+    .categories-wrap::-webkit-scrollbar {
       display: none;
     }
 
@@ -229,85 +295,101 @@
       background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 13px;
+      border-radius: 10px;
+      padding: 7px 14px;
       font-size: 0.8rem;
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
+      transition: all 0.2s ease;
     }
 
     .cat-btn.active {
-      background: var(--primary);
-      color: #fff;
+      background: var(--primary-soft);
+      color: var(--primary);
       border-color: var(--primary);
     }
 
-    .services-grid {
+    .grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 14px;
+      gap: 16px;
+      align-items: start;
     }
 
-    @media (min-width: 600px) {
-      .services-grid {
+    @media (min-width: 620px) {
+      .grid {
         grid-template-columns: repeat(2, 1fr);
       }
     }
 
     @media (min-width: 980px) {
-      .services-grid {
+      .grid {
         grid-template-columns: repeat(3, 1fr);
       }
     }
 
-    .card {
+    .service-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      box-shadow: var(--shadow);
+      border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .service-box:hover {
+      border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+    }
+
+    .service-trigger {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .media-box {
       position: relative;
-    }
-
-    .badge-status {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      z-index: 2;
-      padding: 3px 9px;
-      border-radius: 7px;
-      font-size: 0.72rem;
-      font-weight: 800;
-    }
-
-    .badge-status.avail {
-      background: var(--accent);
-      color: #032618;
-    }
-
-    .badge-status.unavail {
-      background: var(--danger);
-      color: #fff;
+      height: 156px;
+      background: var(--surface-subtle);
     }
 
     .card-img {
       width: 100%;
-      height: 152px;
+      height: 100%;
       object-fit: cover;
-      background: var(--surface-2);
+      display: block;
     }
 
-    .card-body {
-      padding: 13px;
+    .status-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .status-pill.avail {
+      color: var(--accent);
+    }
+
+    .status-pill.unavail {
+      color: var(--danger);
+    }
+
+    .box-head {
+      padding: 13px 14px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      flex: 1;
+      gap: 8px;
     }
 
-    .card-meta {
+    .meta-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -315,180 +397,258 @@
       flex-wrap: wrap;
     }
 
-    .cat-tag {
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      color: var(--primary);
+    }
+
+    .delivery {
       font-size: 0.72rem;
       font-weight: 700;
       color: var(--muted);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 2px 8px;
-      border-radius: 6px;
     }
 
-    .delivery-tag {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--sky);
-      background: rgba(56, 189, 248, 0.1);
-      padding: 2px 8px;
-      border-radius: 6px;
+    .title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .card-title {
       font-size: 1rem;
       font-weight: 800;
-      color: #fff;
+      color: var(--text);
     }
 
-    .pkg-list {
+    .expand-hint {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .service-details {
+      display: none;
+      padding: 0 14px 14px;
+      border-top: 1px dashed var(--border);
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 2px;
+      padding-top: 12px;
+    }
+
+    .service-box.open .service-details {
+      display: flex;
+    }
+
+    .pkg-stack {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
     }
 
-    .pkg-row {
+    .pkg-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 7px 9px;
-      border-radius: 8px;
-      background: var(--bg);
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
       border: 1px solid transparent;
       cursor: pointer;
-      transition: border-color 0.18s, background 0.18s;
+      transition: all 0.18s ease;
     }
 
-    .pkg-row.active {
-      border-color: var(--sky);
-      background: rgba(37, 99, 235, 0.14);
+    .pkg-item.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
     }
 
     .pkg-name {
       font-size: 0.82rem;
       font-weight: 700;
-      color: #e2e8f0;
+      color: var(--text);
     }
 
     .pkg-price {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 800;
-      color: var(--accent);
+      color: var(--primary);
       white-space: nowrap;
     }
 
-    .selected-summary {
-      margin-top: auto;
+    .shipping-box {
+      background: var(--surface-subtle);
+      border-right: 3px solid var(--primary);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+
+    .shipping-label {
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
+    .shipping-text {
+      color: var(--muted);
+    }
+
+    .summary-line {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 11px;
+      font-size: 0.82rem;
+      padding: 4px 2px;
     }
 
-    .selected-label {
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-
-    .selected-pkg {
-      font-size: 0.84rem;
-      font-weight: 800;
-      color: var(--sky);
-    }
-
-    .selected-price {
-      font-size: 1.05rem;
+    .summary-total {
+      font-size: 1rem;
       font-weight: 800;
       color: var(--accent);
-      text-align: left;
     }
 
-    .notes-box {
-      background: var(--warn-bg);
-      border-right: 3px solid var(--warn-border);
-      border-radius: 7px;
-      padding: 8px 10px;
-      font-size: 0.78rem;
-      color: var(--warn-text);
+    .order-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 2px;
     }
 
-    .empty-state {
+    .btn-order {
+      text-decoration: none;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-order:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-order.wa {
+      background: var(--wa);
+    }
+
+    .btn-order.tg {
+      background: var(--tg);
+    }
+
+    .btn-order.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .empty {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
+      padding: 40px 16px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
     }
 
-    footer {
-      max-width: 1200px;
-      margin: 24px auto 0;
-      padding: 14px;
+    #announcement-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: linear-gradient(90deg, #0284c7, #2563eb);
+      color: #ffffff;
       text-align: center;
-      font-size: 0.78rem;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 -4px 16px rgba(2, 132, 199, 0.22);
     }
   </style>
 </head>
 <body>
-  <div id="announcement-bar"></div>
-
-  <header class="topbar">
-    <div class="topbar-inner">
+  <header class="header">
+    <div class="header-inner">
       <div class="brand">
         <img id="store-logo" class="brand-logo" alt="شعار متجر أنس">
+        <div id="brand-mark" class="brand-mark">A</div>
         <div>
-          <div class="brand-title">متجر أنس | قائمة الأسعار</div>
-          <div class="brand-sub">عرض مباشر للباقات والأسعار بمختلف وسائل الدفع</div>
+          <div class="brand-title">متجر أنس</div>
+          <div class="brand-sub">الخدمات والباقات الرقمية</div>
         </div>
       </div>
 
-      <div class="top-actions">
-        <a id="header-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="channel-link wa">واتساب</a>
-        <a id="header-tg-btn" href="#" target="_blank" rel="noopener noreferrer" class="channel-link tg">تليجرام</a>
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="icon-btn" onclick="toggleTheme()" aria-label="تبديل الوضع الليلي">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-text">الوضع الليلي</span>
+        </button>
+        <a id="header-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="pill-link">واتساب</a>
+        <a id="header-tg-btn" href="#" target="_blank" rel="noopener noreferrer" class="pill-link">تليجرام</a>
       </div>
     </div>
   </header>
 
-  <main class="container">
-    <section class="panel" aria-label="اختيار العملة أو وسيلة الدفع">
-      <div class="currency-title">اختر وسيلة الدفع لعرض الأسعار بها:</div>
-      <div class="currency-grid">
-        <button type="button" class="curr-btn active" data-curr="usd" onclick="setCurrency('usd', this)">💵 دولار ($)</button>
-        <button type="button" class="curr-btn" data-curr="libyana" onclick="setCurrency('libyana', this)">📶 رصيد ليبيانا</button>
-        <button type="button" class="curr-btn" data-curr="madar" onclick="setCurrency('madar', this)">📡 رصيد مدار</button>
-        <button type="button" class="curr-btn" data-curr="bank" onclick="setCurrency('bank', this)">🏦 تحويل مصرفي</button>
+  <main class="main">
+    <section class="welcome-card">
+      <span class="welcome-badge">أهلاً بك في متجر أنس</span>
+      <h1 class="welcome-title">تصفح الخدمات والباقات بسهولة</h1>
+      <p class="welcome-text">اختر وسيلة الدفع المناسبة لك، ثم اضغط على أي خدمة لعرض باقاتها وطريقة الشحن والطلب المباشر.</p>
+    </section>
+
+    <section class="currency-card" aria-label="اختيار وسيلة الدفع">
+      <div class="currency-label">عرض الأسعار حسب وسيلة الدفع:</div>
+      <div class="currency-group">
+        <button type="button" class="curr-btn active" onclick="setCurrency('usd', this)">دولار ($)</button>
+        <button type="button" class="curr-btn" onclick="setCurrency('libyana', this)">رصيد ليبيانا</button>
+        <button type="button" class="curr-btn" onclick="setCurrency('madar', this)">رصيد مدار</button>
+        <button type="button" class="curr-btn" onclick="setCurrency('bank', this)">تحويل مصرفي</button>
       </div>
     </section>
 
-    <section class="controls-row" aria-label="البحث والتصنيف">
-      <input type="search" id="search-box" class="search-box" placeholder="🔍 ابحث عن خدمة أو باقة..." oninput="handleSearch()">
-      <div id="category-filters" class="categories-bar">
+    <section class="toolbar">
+      <input type="search" id="search-box" class="search-input" placeholder="ابحث عن خدمة أو باقة..." oninput="handleSearch()">
+      <div id="category-filters" class="categories-wrap">
         <button type="button" class="cat-btn active" onclick="filterCategory('الكل', this)">الكل</button>
       </div>
     </section>
 
-    <section id="services-container" class="services-grid" aria-live="polite">
-      <div class="empty-state">جاري تحميل قائمة الأسعار...</div>
+    <section id="services-container" class="grid" aria-live="polite">
+      <div class="empty">جاري تحميل الخدمات والأسعار...</div>
     </section>
   </main>
 
-  <footer>
-    متجر أنس — قائمة الأسعار المعتمدة للخدمات والباقات الرقمية.
-  </footer>
+  <div id="announcement-bar" role="region" aria-label="شريط الإشعارات"></div>
 
   <script>
+    const THEME_STORAGE_KEY = "anas_store_theme_v1";
+    const FALLBACK_IMG = "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=500";
+
     const firebaseConfig = {
       apiKey: "AIzaSyBmj5tLDjfZg6s1dN3TsSgxHT9gOnM0HrY",
       authDomain: "anas-store-c4fbb.firebaseapp.com",
@@ -501,9 +661,7 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
-    const FALLBACK_IMG = "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=500";
-
-    const storeState = {
+    const state = {
       services: [],
       settings: {
         rateBank: 7.2,
@@ -517,8 +675,30 @@
       currency: "usd",
       category: "الكل",
       search: "",
-      selectedPackageIndex: {}
+      selectedPkg: {},
+      expandedBox: {}
     };
+
+    function applyTheme(theme) {
+      const safeTheme = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", safeTheme);
+      localStorage.setItem(THEME_STORAGE_KEY, safeTheme);
+
+      const iconEl = document.getElementById("theme-icon");
+      const textEl = document.getElementById("theme-text");
+      if (safeTheme === "dark") {
+        iconEl.textContent = "☀️";
+        textEl.textContent = "الوضع النهاري";
+      } else {
+        iconEl.textContent = "🌙";
+        textEl.textContent = "الوضع الليلي";
+      }
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(current === "light" ? "dark" : "light");
+    }
 
     function escapeHtml(str) {
       if (!str) return "";
@@ -540,23 +720,38 @@
     }
 
     function formatPrice(usdAmount) {
-      const num = Number(usdAmount) || 0;
-      const { currency, settings } = storeState;
+      const amount = Number(usdAmount) || 0;
+      const { currency, settings } = state;
 
       if (currency === "libyana") {
-        return `${(num * (Number(settings.rateLibyana) || 8.5)).toFixed(1)} د.ل ليبيانا`;
+        return `${(amount * (Number(settings.rateLibyana) || 8.5)).toFixed(1)} د.ل ليبيانا`;
       }
       if (currency === "madar") {
-        return `${(num * (Number(settings.rateMadar) || 8.7)).toFixed(1)} د.ل مدار`;
+        return `${(amount * (Number(settings.rateMadar) || 8.7)).toFixed(1)} د.ل مدار`;
       }
       if (currency === "bank") {
-        return `${(num * (Number(settings.rateBank) || 7.2)).toFixed(1)} د.ل مصرفي`;
+        return `${(amount * (Number(settings.rateBank) || 7.2)).toFixed(1)} د.ل مصرفي`;
       }
-      return `$${num.toFixed(2)}`;
+      return `$${amount.toFixed(2)}`;
     }
 
-    function applySettingsUI() {
-      const { settings } = storeState;
+    function buildOrderLink(platform, serviceTitle, pkgName, formattedPrice) {
+      const waClean = String(state.settings.waPhone || "218910000000").replace(/[^\d]/g, "");
+      const tgClean = String(state.settings.tgUser || "AnasStore").replace(/^@/, "");
+      const text =
+        `السلام عليكم، أرغب بطلب خدمة من متجر أنس:\n` +
+        `• الخدمة: ${serviceTitle}\n` +
+        `• الباقة: ${pkgName}\n` +
+        `• السعر: ${formattedPrice}`;
+
+      if (platform === "wa") {
+        return `https://wa.me/${waClean}?text=${encodeURIComponent(text)}`;
+      }
+      return `https://t.me/${tgClean}?text=${encodeURIComponent(text)}`;
+    }
+
+    function syncHeaderAndNotice() {
+      const { settings } = state;
       const waClean = String(settings.waPhone || "218910000000").replace(/[^\d]/g, "");
       const tgClean = String(settings.tgUser || "AnasStore").replace(/^@/, "");
 
@@ -564,11 +759,14 @@
       document.getElementById("header-tg-btn").href = `https://t.me/${tgClean}`;
 
       const logoEl = document.getElementById("store-logo");
-      if (settings.logoUrl) {
+      const markEl = document.getElementById("brand-mark");
+      if (settings.logoUrl && settings.logoUrl.trim()) {
         logoEl.src = safeUrl(settings.logoUrl);
         logoEl.style.display = "block";
+        markEl.style.display = "none";
       } else {
         logoEl.style.display = "none";
+        markEl.style.display = "grid";
       }
 
       const noticeEl = document.getElementById("announcement-bar");
@@ -581,109 +779,147 @@
     }
 
     function setCurrency(curr, btn) {
-      storeState.currency = curr;
-      document.querySelectorAll(".curr-btn").forEach((b) => b.classList.remove("active"));
+      state.currency = curr;
+      document.querySelectorAll(".curr-btn").forEach((el) => el.classList.remove("active"));
       if (btn) btn.classList.add("active");
       renderServices();
     }
 
     function filterCategory(cat, btn) {
-      storeState.category = cat;
-      document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
+      state.category = cat;
+      document.querySelectorAll(".cat-btn").forEach((el) => el.classList.remove("active"));
       if (btn) btn.classList.add("active");
       renderServices();
     }
 
     function handleSearch() {
-      storeState.search = document.getElementById("search-box").value.trim().toLowerCase();
+      state.search = document.getElementById("search-box").value.trim().toLowerCase();
       renderServices();
     }
 
-    function selectPackage(serviceId, index) {
-      storeState.selectedPackageIndex[serviceId] = index;
+    function toggleServiceBox(serviceId) {
+      state.expandedBox[serviceId] = !state.expandedBox[serviceId];
+      const box = document.getElementById(`box-${serviceId}`);
+      if (box) {
+        box.classList.toggle("open", Boolean(state.expandedBox[serviceId]));
+        const hint = box.querySelector(".expand-hint");
+        if (hint) {
+          hint.textContent = state.expandedBox[serviceId] ? "إخفاء ▲" : "عرض الأسعار ▼";
+        }
+      }
+    }
+
+    function selectPackage(event, serviceId, index) {
+      if (event) event.stopPropagation();
+      state.selectedPkg[serviceId] = index;
+      state.expandedBox[serviceId] = true;
       renderServices();
     }
 
     function buildCategories() {
-      const cats = ["الكل", ...new Set(storeState.services.map((s) => (s.category || "").trim()).filter(Boolean))];
+      const cats = ["الكل", ...new Set(state.services.map((s) => (s.category || "").trim()).filter(Boolean))];
       const bar = document.getElementById("category-filters");
       bar.innerHTML = cats.map((cat) => {
-        const isActive = storeState.category === cat ? "active" : "";
+        const active = state.category === cat ? "active" : "";
         const safeCat = escapeHtml(cat);
-        return `<button type="button" class="cat-btn ${isActive}" onclick="filterCategory('${safeCat}', this)">${safeCat}</button>`;
+        return `<button type="button" class="cat-btn ${active}" onclick="filterCategory('${safeCat}', this)">${safeCat}</button>`;
       }).join("");
     }
 
     function getFilteredServices() {
-      return storeState.services.filter((service) => {
+      return state.services.filter((service) => {
         const cat = (service.category || "").trim();
-        const matchesCat = storeState.category === "الكل" || cat === storeState.category;
+        const catOk = state.category === "الكل" || cat === state.category;
         const title = (service.title || "").toLowerCase();
-        const pkgMatch = Array.isArray(service.packages) &&
-          service.packages.some((p) => (p.name || "").toLowerCase().includes(storeState.search));
-        const matchesSearch = !storeState.search || title.includes(storeState.search) || pkgMatch;
-        return matchesCat && matchesSearch;
+        const pkgOk = Array.isArray(service.packages) &&
+          service.packages.some((p) => (p.name || "").toLowerCase().includes(state.search));
+        const searchOk = !state.search || title.includes(state.search) || pkgOk;
+        return catOk && searchOk;
       });
     }
 
     function renderServices() {
       const container = document.getElementById("services-container");
-      const list = getFilteredServices();
+      const items = getFilteredServices();
 
-      if (!list.length) {
-        container.innerHTML = `<div class="empty-state">لا توجد خدمات أو باقات مطابقة للبحث الحالي.</div>`;
+      if (!items.length) {
+        container.innerHTML = `<div class="empty">لا توجد خدمات مطابقة للبحث الحالي.</div>`;
         return;
       }
 
-      container.innerHTML = list.map((service) => {
+      container.innerHTML = items.map((service) => {
         const isAvailable = service.status !== "unavailable";
+        const isOpen = Boolean(state.expandedBox[service.id]);
         const pkgs = Array.isArray(service.packages) ? service.packages : [];
         const activeIdx = Math.min(
-          Math.max(Number(storeState.selectedPackageIndex[service.id] ?? 0), 0),
+          Math.max(Number(state.selectedPkg[service.id] ?? 0), 0),
           Math.max(pkgs.length - 1, 0)
         );
-        storeState.selectedPackageIndex[service.id] = activeIdx;
+        state.selectedPkg[service.id] = activeIdx;
+        const chosen = pkgs[activeIdx] || { name: "الباقة الأساسية", priceUsd: 0 };
+        const formattedChosenPrice = formatPrice(chosen.priceUsd);
 
-        const currentPkg = pkgs[activeIdx] || { name: "الباقة الأساسية", priceUsd: 0 };
-
-        const pkgRowsHtml = pkgs.length
+        const pkgHtml = pkgs.length
           ? pkgs.map((pkg, idx) => {
-              const activeClass = idx === activeIdx ? "active" : "";
+              const active = idx === activeIdx ? "active" : "";
               return `
-                <div class="pkg-row ${activeClass}" onclick="selectPackage('${escapeHtml(service.id)}', ${idx})">
+                <div class="pkg-item ${active}" onclick="selectPackage(event, '${escapeHtml(service.id)}', ${idx})">
                   <span class="pkg-name">${escapeHtml(pkg.name || "باقة")}</span>
                   <span class="pkg-price">${escapeHtml(formatPrice(pkg.priceUsd))}</span>
                 </div>
               `;
             }).join("")
-          : `<div class="pkg-row active"><span class="pkg-name">السعر حسب الاتفاق</span><span class="pkg-price">—</span></div>`;
+          : `<div class="pkg-item active"><span class="pkg-name">السعر حسب التواصل</span><span class="pkg-price">—</span></div>`;
+
+        const shippingText = service.notes && service.notes.trim()
+          ? service.notes.trim()
+          : "التسليم والمتابعة مباشرة مع إدارة متجر أنس.";
+
+        const waHref = buildOrderLink("wa", service.title || "خدمة", chosen.name || "باقة", formattedChosenPrice);
+        const tgHref = buildOrderLink("tg", service.title || "خدمة", chosen.name || "باقة", formattedChosenPrice);
+        const disabledClass = isAvailable ? "" : "disabled";
 
         return `
-          <article class="card">
-            <span class="badge-status ${isAvailable ? "avail" : "unavail"}">
-              ${isAvailable ? "متوفرة" : "متوقفة"}
-            </span>
-            <img src="${safeUrl(service.img)}" alt="${escapeHtml(service.title)}" class="card-img" loading="lazy">
-            <div class="card-body">
-              <div class="card-meta">
-                <span class="cat-tag">${escapeHtml(service.category || "خدمة رقمية")}</span>
-                ${service.deliveryTime ? `<span class="delivery-tag">⚡ ${escapeHtml(service.deliveryTime)}</span>` : ""}
+          <article id="box-${escapeHtml(service.id)}" class="service-box ${isOpen ? "open" : ""}">
+            <div class="service-trigger" onclick="toggleServiceBox('${escapeHtml(service.id)}')">
+              <div class="media-box">
+                <span class="status-pill ${isAvailable ? "avail" : "unavail"}">
+                  ${isAvailable ? "متوفرة" : "متوقفة"}
+                </span>
+                <img src="${safeUrl(service.img)}" alt="${escapeHtml(service.title)}" class="card-img" loading="lazy">
               </div>
 
-              <h2 class="card-title">${escapeHtml(service.title || "خدمة بدون عنوان")}</h2>
-
-              <div class="pkg-list" role="group" aria-label="باقات ${escapeHtml(service.title)}">
-                ${pkgRowsHtml}
-              </div>
-
-              ${service.notes ? `<div class="notes-box">${escapeHtml(service.notes)}</div>` : ""}
-
-              <div class="selected-summary">
-                <div>
-                  <div class="selected-label">الباقة المحددة</div>
-                  <div class="selected-pkg">${escapeHtml(currentPkg.name || "باقة")}</div>
+              <div class="box-head">
+                <div class="meta-row">
+                  <span class="tag">${escapeHtml(service.category || "خدمة رقمية")}</span>
+                  ${service.deliveryTime ? `<span class="delivery">${escapeHtml(service.deliveryTime)}</span>` : ""}
                 </div>
-                <div class="selected-price">${escapeHtml(formatPrice(currentPkg.priceUsd))}</div>
+
+                <div class="title-bar">
+                  <h2 class="card-title">${escapeHtml(service.title || "خدمة بدون عنوان")}</h2>
+                  <span class="expand-hint">${isOpen ? "إخفاء ▲" : "عرض الأسعار ▼"}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="service-details">
+              <div class="pkg-stack" role="group" aria-label="قائمة أسعار ${escapeHtml(service.title)}">
+                ${pkgHtml}
+              </div>
+
+              <div class="shipping-box">
+                <div class="shipping-label">طريقة الشحن</div>
+                <div class="shipping-text">${escapeHtml(shippingText)}</div>
+              </div>
+
+              <div class="summary-line">
+                <span>الباقة: <strong>${escapeHtml(chosen.name || "باقة")}</strong></span>
+                <span class="summary-total">${escapeHtml(formattedChosenPrice)}</span>
+              </div>
+
+              <div class="order-actions">
+                <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="btn-order wa ${disabledClass}">اطلب الآن واتساب</a>
+                <a href="${tgHref}" target="_blank" rel="noopener noreferrer" class="btn-order tg ${disabledClass}">اطلب الآن تلجرام</a>
               </div>
             </div>
           </article>
@@ -691,18 +927,20 @@
       }).join("");
     }
 
+    applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || "light");
+
     db.collection("settings").doc("main").onSnapshot((doc) => {
       if (doc.exists) {
-        storeState.settings = { ...storeState.settings, ...doc.data() };
+        state.settings = { ...state.settings, ...doc.data() };
       }
-      applySettingsUI();
+      syncHeaderAndNotice();
       renderServices();
     });
 
     db.collection("services").onSnapshot((snapshot) => {
-      const items = [];
-      snapshot.forEach((doc) => items.push({ id: doc.id, ...doc.data() }));
-      storeState.services = items;
+      const list = [];
+      snapshot.forEach((doc) => list.push({ id: doc.id, ...doc.data() }));
+      state.services = list;
       buildCategories();
       renderServices();
     });
