@@ -206,7 +206,7 @@
     <div style="font-size: 2.3rem; margin-bottom: 6px;">🔐</div>
     <h2 style="border:none; color:#38bdf8; margin-bottom: 4px;">بوابة الإدارة المستقلة</h2>
     <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">نظام دخول خاص بطاقم ومشرفي متجر أنس</p>
-    
+
     <div class="form-group" style="text-align:right;">
       <label>اسم المستخدم الإداري:</label>
       <input type="text" id="admin-user-input" placeholder="مثال: anas">
@@ -257,7 +257,7 @@
           <div class="stat-box">
             <span class="stat-label">🏦 رأس المال المثبت</span>
             <span class="stat-val" id="stat-capital-display" style="color: var(--sky);">0.00 د.ل</span>
-            <span class="stat-sub">رأس المال الأساسي للمشروع</span>
+            <span class="stat-sub" id="stat-today-sales">مبيعات اليوم: 0.00 د.ل</span>
           </div>
           <div class="stat-box">
             <span class="stat-label">📊 صافي الأرباح / الخسائر</span>
@@ -265,9 +265,9 @@
             <span class="stat-sub" id="stat-today-income">إيرادات اليوم: 0.00 د.ل</span>
           </div>
           <div class="stat-box">
-            <span class="stat-label">🧾 إجمالي ديون الزبائن</span>
+            <span class="stat-label">🧾 الديون لك / الديون عليك</span>
             <span class="stat-val" id="stat-total-debts" style="color: var(--gold);">0.00 د.ل</span>
-            <span class="stat-sub" id="stat-debts-count">0 ذمم غير مسددة</span>
+            <span class="stat-sub" id="stat-total-payables" style="color: var(--danger);">عليك للتجار: 0.00 د.ل</span>
           </div>
         </div>
       </div>
@@ -275,7 +275,7 @@
       <!-- تحديث الأرصدة الفعلية ورأس المال -->
       <div class="card">
         <h2>💼 جرد الأرصدة الحالية ورأس المال</h2>
-        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">حدّث أرصدتك الفعلية المتوفرة حالياً في كل وسيلة دفع لحساب إجمالي السيولة وصافي الربح بدقة.</p>
+        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">حدّث أرصدتك الفعلية المتوفرة حالياً في كل قناة (رصيد ليبيانا، رصيد مدار، تحويل مصرفي، كاش، USDT) ورأس المال لحساب إجمالي السيولة وصافي الربح بدقة.</p>
         <div class="grid-3">
           <div class="form-group">
             <label>🏦 رأس المال الأساسي (د.ل):</label>
@@ -290,7 +290,7 @@
             <input type="number" step="0.01" id="acc-bal-madar" placeholder="0.00">
           </div>
           <div class="form-group">
-            <label>💳 رصيد المصرف / سداد / لي باي (د.ل):</label>
+            <label>💳 رصيد التحويل المصرفي / سداد / لي باي (د.ل):</label>
             <input type="number" step="0.01" id="acc-bal-bank" placeholder="0.00">
           </div>
           <div class="form-group">
@@ -305,17 +305,52 @@
         <button class="btn btn-success" onclick="saveAccountingBalances()">💾 حفظ وتحديث الأرصدة ورأس المال</button>
       </div>
 
+      <!-- تسجيل المبيعات اليومية -->
+      <div class="card">
+        <h2>🛒 تسجيل المبيعات اليومية</h2>
+        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">سجّل أي عملية بيع يومية (مثال: بيع بقيمة 500 د.ل) ليتم احتسابها ضمن مبيعات وإيرادات اليوم تلقائياً.</p>
+        <div class="grid-3">
+          <div class="form-group">
+            <label>قيمة البيع (د.ل):</label>
+            <input type="number" step="0.01" id="sale-amount" placeholder="500">
+          </div>
+          <div class="form-group">
+            <label>وسيلة الاستلام:</label>
+            <select id="sale-channel">
+              <option value="تحويل مصرفي">🏦 تحويل مصرفي</option>
+              <option value="رصيد ليبيانا">📶 رصيد ليبيانا</option>
+              <option value="رصيد مدار">📡 رصيد مدار</option>
+              <option value="USDT">🪙 USDT</option>
+              <option value="كاش">💵 كاش</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>التاريخ:</label>
+            <input type="date" id="sale-date">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>تفاصيل البيع (الخدمة / الباقة / ملاحظة):</label>
+          <input type="text" id="sale-note" placeholder="مثال: بيع اشتراك / شحن شدات / بطاقة">
+        </div>
+        <button class="btn btn-success" onclick="addDailySale()">+ تسجيل البيع وإضافته لمبيعات اليوم</button>
+        <div style="margin-top:10px; font-size:0.85rem; color:var(--accent); font-weight:800;" id="today-sales-summary">
+          إجمالي مبيعات اليوم: 0.00 د.ل
+        </div>
+        <div id="sales-list-container" style="margin-top:10px;"></div>
+      </div>
+
       <div class="grid-2">
-        <!-- تسجيل ديون الزبائن -->
+        <!-- الديون التي لك عند الزبائن -->
         <div class="card">
-          <h2>🧾 تسجيل دين على زبون (الذمم)</h2>
+          <h2>📥 الديون التي لك عند الزبائن (الذمم المدينة)</h2>
           <div class="grid-2">
             <div class="form-group">
               <label>اسم الزبون أو رقمه:</label>
               <input type="text" id="debt-client" placeholder="مثال: محمد - 091XXXXXXX">
             </div>
             <div class="form-group">
-              <label>المبلغ المستحق:</label>
+              <label>المبلغ المستحق لك:</label>
               <input type="number" step="0.01" id="debt-amount" placeholder="0.00">
             </div>
           </div>
@@ -334,63 +369,98 @@
               <input type="text" id="debt-note" placeholder="مثال: شحن شدات / اشتراك">
             </div>
           </div>
-          <button class="btn btn-edit" onclick="addCustomerDebt()">+ إضافة إلى قائمة الديون</button>
+          <button class="btn btn-edit" onclick="addCustomerDebt()">+ إضافة دين لك على زبون</button>
 
-          <h3 style="font-size:0.9rem; color:var(--gold); margin:14px 0 8px;">📋 الديون القائمة حالياً:</h3>
+          <h3 style="font-size:0.9rem; color:var(--gold); margin:14px 0 8px;">📋 ديون الزبائن الحالية:</h3>
           <div id="debts-list-container"></div>
         </div>
 
-        <!-- دفتر الإيرادات والمصروفات والخسائر اليومية -->
+        <!-- الديون التي عليك للتجار -->
         <div class="card">
-          <h2>📒 دفتر اليومية (إيرادات / مصروفات / خسائر)</h2>
+          <h2>📤 الديون التي عليك للتجار والموردين (الذمم الدائنة)</h2>
           <div class="grid-2">
             <div class="form-group">
-              <label>نوع الحركة:</label>
-              <select id="tx-type">
-                <option value="income">🟢 إيراد / مبيعات (+)</option>
-                <option value="expense">🔴 مصروف / تكلفة شراء (-)</option>
-                <option value="loss">⚠️ خسارة / خصم غير مسترد (-)</option>
-              </select>
+              <label>اسم التاجر أو المورد:</label>
+              <input type="text" id="payable-vendor" placeholder="مثال: مورد الأكواد / تاجر رصيد">
             </div>
             <div class="form-group">
-              <label>المبلغ (د.ل):</label>
-              <input type="number" step="0.01" id="tx-amount" placeholder="0.00">
+              <label>المبلغ المستحق عليه:</label>
+              <input type="number" step="0.01" id="payable-amount" placeholder="0.00">
             </div>
           </div>
           <div class="grid-2">
             <div class="form-group">
-              <label>القناة / المحفظة:</label>
-              <select id="tx-channel">
-                <option value="تحويل مصرفي">🏦 تحويل مصرفي</option>
-                <option value="رصيد ليبيانا">📶 رصيد ليبيانا</option>
-                <option value="رصيد مدار">📡 رصيد مدار</option>
-                <option value="USDT">🪙 USDT</option>
-                <option value="كاش">💵 كاش</option>
+              <label>العملة / الطريقة:</label>
+              <select id="payable-currency">
+                <option value="LYD">دينار ليبي (د.ل)</option>
+                <option value="USD">دولار ($)</option>
+                <option value="LIBYANA">رصيد ليبيانا (د.ل)</option>
+                <option value="MADAR">رصيد مدار (د.ل)</option>
               </select>
             </div>
             <div class="form-group">
-              <label>التاريخ:</label>
-              <input type="date" id="tx-date">
+              <label>البيان / سبب الدين:</label>
+              <input type="text" id="payable-note" placeholder="مثال: دفعة أكواد أو رصيد آجلة">
             </div>
           </div>
-          <div class="form-group">
-            <label>البيان / التفاصيل:</label>
-            <input type="text" id="tx-title" placeholder="مثال: مبيعات اليوم / شراء أكواد / إعلانات">
+          <button class="btn btn-danger" onclick="addVendorPayable()">+ تسجيل دين عليّ لتاجر</button>
+          <div style="margin-top:10px; font-size:0.85rem; color:var(--danger); font-weight:800;" id="total-payables-summary">
+            إجمالي الديون التي عليك: 0.00 د.ل
           </div>
-          <button class="btn" onclick="addLedgerEntry()">+ تسجيل الحركة في الدفتر</button>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px;">
-            <h3 style="font-size:0.9rem; color:var(--sky);">🕒 أحدث الحركات المسجلة:</h3>
-            <select id="tx-filter" onchange="renderLedgerList()" style="width:auto; padding:4px 8px; font-size:0.78rem;">
-              <option value="all">الكل</option>
-              <option value="today">اليوم فقط</option>
-              <option value="income">الإيرادات</option>
-              <option value="expense">المصروفات</option>
-              <option value="loss">الخسائر</option>
+          <h3 style="font-size:0.9rem; color:var(--danger); margin:14px 0 8px;">📋 الديون المستحقة عليك للتجار:</h3>
+          <div id="payables-list-container"></div>
+        </div>
+      </div>
+
+      <!-- دفتر القيود اليومية (إيرادات / مصروفات / خسائر) -->
+      <div class="card">
+        <h2>📒 دفتر القيود اليومية (إيرادات / مصروفات / خسائر)</h2>
+        <div class="grid-4">
+          <div class="form-group">
+            <label>نوع الحركة:</label>
+            <select id="tx-type">
+              <option value="income">🟢 إيراد إضافي (+)</option>
+              <option value="expense">🔴 مصروف / تكلفة شراء (-)</option>
+              <option value="loss">⚠️ خسارة / خصم غير مسترد (-)</option>
             </select>
           </div>
-          <div id="ledger-list-container"></div>
+          <div class="form-group">
+            <label>المبلغ (د.ل):</label>
+            <input type="number" step="0.01" id="tx-amount" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label>القناة / المحفظة:</label>
+            <select id="tx-channel">
+              <option value="تحويل مصرفي">🏦 تحويل مصرفي</option>
+              <option value="رصيد ليبيانا">📶 رصيد ليبيانا</option>
+              <option value="رصيد مدار">📡 رصيد مدار</option>
+              <option value="USDT">🪙 USDT</option>
+              <option value="كاش">💵 كاش</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>التاريخ:</label>
+            <input type="date" id="tx-date">
+          </div>
         </div>
+        <div class="form-group">
+          <label>البيان / التفاصيل:</label>
+          <input type="text" id="tx-title" placeholder="مثال: شراء أكواد / إعلانات / خسارة فرق صرف">
+        </div>
+        <button class="btn" onclick="addLedgerEntry()">+ تسجيل الحركة في الدفتر</button>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px; flex-wrap:wrap; gap:8px;">
+          <h3 style="font-size:0.9rem; color:var(--sky);">🕒 أحدث الحركات المسجلة:</h3>
+          <select id="tx-filter" onchange="renderLedgerList()" style="width:auto; padding:4px 8px; font-size:0.78rem;">
+            <option value="all">الكل</option>
+            <option value="today">اليوم فقط</option>
+            <option value="income">الإيرادات</option>
+            <option value="expense">المصروفات</option>
+            <option value="loss">الخسائر</option>
+          </select>
+        </div>
+        <div id="ledger-list-container"></div>
       </div>
     </div>
 
@@ -502,7 +572,7 @@
         </div>
 
         <h2>📱 طرق الدفع والحسابات المتعددة</h2>
-        
+
         <label style="color:#38bdf8; font-weight:bold;">📶 أرقام استقبال رصيد ليبيانا:</label>
         <div id="libyana-container"></div>
         <button type="button" class="btn-add-row" onclick="addDynamicInput('libyana-container')">+ إضافة رقم ليبيانا إضافي</button>
@@ -629,7 +699,7 @@
     let settings = { rateBank: 7.2, rateLibyana: 8.5, rateMadar: 8.7 };
     let localImageBase64 = "";
 
-    // بيانات المحاسبة
+    // بيانات المحاسبة والمبيعات والديون
     let accBalances = {
       capital: 0,
       libyana: 0,
@@ -639,7 +709,26 @@
       usdt: 0
     };
     let customerDebts = [];
+    let vendorPayables = [];
+    let dailySales = [];
     let ledgerEntries = [];
+
+    // مؤقت القفل التلقائي بعد 15 دقيقة من عدم النشاط
+    let sessionIdleTimer = null;
+    const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
+
+    function resetIdleLockTimer() {
+      if (!currentStaff) return;
+      if (sessionIdleTimer) clearTimeout(sessionIdleTimer);
+      sessionIdleTimer = setTimeout(() => {
+        handleStaffLogout();
+        showToast("🔒 تم قفل الجلسة تلقائياً لحماية البيانات المالية.", true);
+      }, IDLE_TIMEOUT_MS);
+    }
+
+    ["click", "keydown", "touchstart", "scroll"].forEach((ev) => {
+      window.addEventListener(ev, resetIdleLockTimer, { passive: true });
+    });
 
     function getTodayISO() {
       const now = new Date();
@@ -664,6 +753,9 @@
     window.addEventListener('DOMContentLoaded', () => {
       const txDateInput = document.getElementById('tx-date');
       if (txDateInput) txDateInput.value = getTodayISO();
+
+      const saleDateInput = document.getElementById('sale-date');
+      if (saleDateInput) saleDateInput.value = getTodayISO();
 
       const savedStaff = sessionStorage.getItem('anas_staff_session');
       if (savedStaff && auth.currentUser) {
@@ -743,10 +835,12 @@
       document.getElementById('login-box').style.display = 'none';
       document.getElementById('admin-panel').style.display = 'block';
       document.getElementById('current-staff-display').innerText = `👤 المشرف المتصل: ${escapeHtml(currentStaff.title || currentStaff.username)}`;
+      resetIdleLockTimer();
       initAdmin();
     }
 
     function handleStaffLogout() {
+      if (sessionIdleTimer) clearTimeout(sessionIdleTimer);
       sessionStorage.removeItem('anas_staff_session');
       auth.signOut();
       currentStaff = null;
@@ -772,7 +866,7 @@
         recalculateAccountingSummary();
       });
 
-      // 2. الاستماع لديون الزبائن
+      // 2. الاستماع لديون الزبائن (التي لك)
       db.collection("accounting_debts").onSnapshot(snap => {
         customerDebts = [];
         snap.forEach(d => customerDebts.push({ id: d.id, ...d.data() }));
@@ -781,7 +875,25 @@
         recalculateAccountingSummary();
       });
 
-      // 3. الاستماع لدفتر اليومية (الإيرادات والمصروفات والخسائر)
+      // 3. الاستماع للديون التي عليك للتجار
+      db.collection("accounting_payables").onSnapshot(snap => {
+        vendorPayables = [];
+        snap.forEach(d => vendorPayables.push({ id: d.id, ...d.data() }));
+        vendorPayables.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderVendorPayables();
+        recalculateAccountingSummary();
+      });
+
+      // 4. الاستماع للمبيعات اليومية
+      db.collection("accounting_sales").onSnapshot(snap => {
+        dailySales = [];
+        snap.forEach(d => dailySales.push({ id: d.id, ...d.data() }));
+        dailySales.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderDailySales();
+        recalculateAccountingSummary();
+      });
+
+      // 5. الاستماع لدفتر اليومية (الإيرادات والمصروفات والخسائر)
       db.collection("accounting_ledger").onSnapshot(snap => {
         ledgerEntries = [];
         snap.forEach(d => ledgerEntries.push({ id: d.id, ...d.data() }));
@@ -790,14 +902,14 @@
         recalculateAccountingSummary();
       });
 
-      // 4. طاقم الإدارة
+      // 6. طاقم الإدارة
       db.collection("admin_staff").onSnapshot(snap => {
         staffAccounts = [];
         snap.forEach(d => staffAccounts.push({ id: d.id, ...d.data() }));
         renderStaffList();
       });
 
-      // 5. الإعدادات العامة وأسعار الصرف
+      // 7. الإعدادات العامة وأسعار الصرف
       db.collection("settings").doc("main").onSnapshot(doc => {
         if (doc.exists) {
           settings = { ...settings, ...doc.data() };
@@ -818,10 +930,11 @@
           populateDynamicInputs('usdt-container', settings.usdtWallets);
           populateDynamicInputs('binance-container', settings.binanceIds);
           recalculateAccountingSummary();
+          renderVendorPayables();
         }
       });
 
-      // 6. الطلبات السابقة
+      // 8. الطلبات السابقة
       db.collection("orders").onSnapshot(snap => {
         orders = [];
         snap.forEach(d => orders.push({ id: d.id, ...d.data() }));
@@ -829,14 +942,14 @@
         renderOrdersList();
       });
 
-      // 7. الخدمات الحالية المحفوظة
+      // 9. الخدمات الحالية المحفوظة
       db.collection("services").onSnapshot(snap => {
         services = [];
         snap.forEach(d => services.push({ id: d.id, ...d.data() }));
         renderServicesList();
       });
 
-      // 8. الكوبونات
+      // 10. الكوبونات
       db.collection("coupons").onSnapshot(snap => {
         coupons = [];
         snap.forEach(d => coupons.push({ id: d.id, ...d.data() }));
@@ -877,54 +990,126 @@
       const totalLiquidityUsd = bankRate > 0 ? (totalLiquidityLyd / bankRate) : 0;
       const capital = Number(accBalances.capital) || 0;
 
-      // حساب الديون غير المسددة
-      let activeDebtsLyd = 0;
-      let unpaidCount = 0;
-      customerDebts.forEach(d => {
-        if (d.status !== 'paid') {
-          unpaidCount++;
+      // الديون غير المسددة لك عند الزبائن
+      const activeDebtsLyd = customerDebts
+        .filter(d => d.status !== 'paid')
+        .reduce((sum, d) => {
           const amt = Number(d.amount) || 0;
-          if (d.currency === 'USD') {
-            activeDebtsLyd += amt * bankRate;
-          } else {
-            activeDebtsLyd += amt;
-          }
-        }
-      });
+          return sum + (d.currency === 'USD' ? amt * bankRate : amt);
+        }, 0);
 
-      // حساب إيرادات اليوم وإجمالي حركات الدفتر
+      // الديون غير المسددة التي عليك للتجار
+      const activePayablesLyd = vendorPayables
+        .filter(p => p.status !== 'paid')
+        .reduce((sum, p) => {
+          const amt = Number(p.amount) || 0;
+          return sum + (p.currency === 'USD' ? amt * bankRate : amt);
+        }, 0);
+
       const todayStr = getTodayISO();
-      let todayIncome = 0;
+
+      // مبيعات اليوم
+      const todaySalesTotal = dailySales
+        .filter(s => s.date === todayStr)
+        .reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+
+      // إيرادات اليوم وصافي قيود الدفتر
+      let todayExtraIncome = 0;
       let ledgerNet = 0;
 
       ledgerEntries.forEach(entry => {
         const amt = Number(entry.amount) || 0;
         if (entry.type === 'income') {
           ledgerNet += amt;
-          if (entry.date === todayStr) todayIncome += amt;
+          if (entry.date === todayStr) todayExtraIncome += amt;
         } else {
           ledgerNet -= amt;
         }
       });
 
-      // صافي الربح أو الخسارة = (السيولة الحالية + الديون التي لك عند الناس - رأس المال)
-      // وإذا لم يتم إدخال أرصدة بعد، يعتمد على صافي حركات الدفتر
+      const todayTotalIncome = todaySalesTotal + todayExtraIncome;
+
+      // صافي الربح أو الخسارة = (السيولة الحالية + الديون لك - الديون عليك - رأس المال)
       const hasBalances = totalLiquidityLyd > 0 || capital > 0;
       const netProfit = hasBalances
-        ? ((totalLiquidityLyd + activeDebtsLyd) - capital)
-        : ledgerNet;
+        ? ((totalLiquidityLyd + activeDebtsLyd - activePayablesLyd) - capital)
+        : (ledgerNet + dailySales.reduce((s, x) => s + (Number(x.amount) || 0), 0) - activePayablesLyd + activeDebtsLyd);
 
       document.getElementById('stat-total-liquidity').innerText = `${totalLiquidityLyd.toFixed(2)} د.ل`;
       document.getElementById('stat-total-liquidity-usd').innerText = `≈ $${totalLiquidityUsd.toFixed(2)} (بسعر ${bankRate})`;
       document.getElementById('stat-capital-display').innerText = `${capital.toFixed(2)} د.ل`;
+      document.getElementById('stat-today-sales').innerText = `مبيعات اليوم: ${todaySalesTotal.toFixed(2)} د.ل`;
 
       const profitEl = document.getElementById('stat-net-profit');
       profitEl.innerText = `${netProfit >= 0 ? '+' : ''}${netProfit.toFixed(2)} د.ل`;
       profitEl.style.color = netProfit >= 0 ? 'var(--accent)' : 'var(--danger)';
 
-      document.getElementById('stat-today-income').innerText = `إيرادات اليوم: ${todayIncome.toFixed(2)} د.ل`;
-      document.getElementById('stat-total-debts').innerText = `${activeDebtsLyd.toFixed(2)} د.ل`;
-      document.getElementById('stat-debts-count').innerText = `${unpaidCount} ذمم غير مسددة`;
+      document.getElementById('stat-today-income').innerText = `إجمالي دخل اليوم: ${todayTotalIncome.toFixed(2)} د.ل`;
+      document.getElementById('stat-total-debts').innerText = `لك: ${activeDebtsLyd.toFixed(2)} د.ل`;
+      document.getElementById('stat-total-payables').innerText = `عليك للتجار: ${activePayablesLyd.toFixed(2)} د.ل`;
+    }
+
+    function addDailySale() {
+      const amount = parseFloat(document.getElementById('sale-amount').value);
+      const channel = document.getElementById('sale-channel').value;
+      const date = document.getElementById('sale-date').value || getTodayISO();
+      const note = document.getElementById('sale-note').value.trim() || 'مبيعات متجر أنس';
+
+      if (isNaN(amount) || amount <= 0) {
+        showToast('يرجى إدخال قيمة بيع صحيحة', true);
+        return;
+      }
+
+      db.collection("accounting_sales").add({
+        amount,
+        channel,
+        date,
+        note,
+        createdAt: Date.now(),
+        recordedBy: currentStaff ? currentStaff.username : 'admin'
+      }).then(() => {
+        showToast(`✅ تم تسجيل مبيعات بقيمة ${amount.toFixed(2)} د.ل`);
+        document.getElementById('sale-amount').value = '';
+        document.getElementById('sale-note').value = '';
+      });
+    }
+
+    function deleteDailySale(id) {
+      if (!confirm('حذف سجل البيع هذا؟')) return;
+      db.collection("accounting_sales").doc(id).delete().then(() => showToast('تم حذف سجل البيع.'));
+    }
+
+    function renderDailySales() {
+      const cont = document.getElementById('sales-list-container');
+      const summaryEl = document.getElementById('today-sales-summary');
+      const todayStr = getTodayISO();
+
+      const todayTotal = dailySales
+        .filter(s => s.date === todayStr)
+        .reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
+
+      summaryEl.innerText = `إجمالي مبيعات اليوم (${todayStr}): ${todayTotal.toFixed(2)} د.ل`;
+      cont.innerHTML = '';
+
+      if (dailySales.length === 0) {
+        cont.innerHTML = '<p style="text-align:center; color:var(--muted); padding:8px;">لا توجد مبيعات مسجلة بعد.</p>';
+        return;
+      }
+
+      dailySales.slice(0, 25).forEach(s => {
+        cont.innerHTML += `
+          <div class="data-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>🛒 ${escapeHtml(s.note)}</strong>
+              <span style="color:var(--accent); font-weight:900;">+${Number(s.amount).toFixed(2)} د.ل</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; color:var(--muted); font-size:0.76rem;">
+              <span>${escapeHtml(s.channel)} | 📅 ${escapeHtml(s.date)}</span>
+              <button style="background:none; border:none; color:var(--danger); cursor:pointer; font-weight:bold;" onclick="deleteDailySale('${escapeHtml(s.id)}')">حذف ✕</button>
+            </div>
+          </div>
+        `;
+      });
     }
 
     function addCustomerDebt() {
@@ -966,7 +1151,6 @@
         status: 'paid',
         paidAt: Date.now()
       }).then(() => {
-        // تسجيل السداد تلقائياً كإيراد في دفتر اليومية
         return db.collection("accounting_ledger").add({
           type: 'income',
           amount: Number(amountInLyd.toFixed(2)),
@@ -992,7 +1176,7 @@
       cont.innerHTML = '';
 
       if (customerDebts.length === 0) {
-        cont.innerHTML = '<p style="text-align:center; color:var(--muted); padding:10px;">لا توجد ديون مسجلة حالياً.</p>';
+        cont.innerHTML = '<p style="text-align:center; color:var(--muted); padding:10px;">لا توجد ديون مسجلة على الزبائن حالياً.</p>';
         return;
       }
 
@@ -1004,13 +1188,111 @@
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong>👤 ${escapeHtml(d.client)}</strong>
               <span class="badge-pill" style="background:${isPaid ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)'}; color:${isPaid ? 'var(--accent)' : 'var(--gold)'};">
-                ${escapeHtml(d.amount)} ${currLabel} (${isPaid ? 'مسدد ✅' : 'غير مسدد'})
+                ${escapeHtml(d.amount)} ${currLabel} (${isPaid ? 'مسدد ✅' : 'مستحق لك'})
               </span>
             </div>
             <div style="color:var(--muted); font-size:0.78rem;">📝 ${escapeHtml(d.note || 'بدون تفاصيل')} | 📅 ${escapeHtml(d.date || '')}</div>
             <div class="actions-bar">
               ${!isPaid ? `<button class="btn-success" onclick="markDebtAsPaid('${escapeHtml(d.id)}')">تم السداد ✅</button>` : ''}
               <button class="btn-danger" onclick="deleteDebt('${escapeHtml(d.id)}')">حذف</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function addVendorPayable() {
+      const vendor = document.getElementById('payable-vendor').value.trim();
+      const amount = parseFloat(document.getElementById('payable-amount').value);
+      const currency = document.getElementById('payable-currency').value;
+      const note = document.getElementById('payable-note').value.trim();
+
+      if (!vendor || isNaN(amount) || amount <= 0) {
+        showToast('يرجى إدخال اسم التاجر والمبلغ المستحق عليه', true);
+        return;
+      }
+
+      db.collection("accounting_payables").add({
+        vendor,
+        amount,
+        currency,
+        note,
+        status: 'unpaid',
+        date: getTodayISO(),
+        createdAt: Date.now()
+      }).then(() => {
+        showToast('✅ تم تسجيل الدين المستحق للتاجر.');
+        document.getElementById('payable-vendor').value = '';
+        document.getElementById('payable-amount').value = '';
+        document.getElementById('payable-note').value = '';
+      });
+    }
+
+    function markPayableAsSettled(id) {
+      const item = vendorPayables.find(p => p.id === id);
+      if (!item) return;
+      if (!confirm(`تأكيد سداد مبلغ (${item.amount} ${item.currency}) للتاجر ${item.vendor}؟`)) return;
+
+      const bankRate = parseFloat(settings.rateBank) || 7.2;
+      const amountInLyd = item.currency === 'USD' ? (Number(item.amount) * bankRate) : Number(item.amount);
+
+      db.collection("accounting_payables").doc(id).update({
+        status: 'paid',
+        paidAt: Date.now()
+      }).then(() => {
+        return db.collection("accounting_ledger").add({
+          type: 'expense',
+          amount: Number(amountInLyd.toFixed(2)),
+          channel: item.currency === 'USD' ? 'USDT' : 'تحويل مصرفي',
+          title: `سداد دين للتاجر: ${item.vendor}${item.note ? ' - ' + item.note : ''}`,
+          date: getTodayISO(),
+          createdAt: Date.now()
+        });
+      }).then(() => {
+        showToast('✅ تم تأكيد سداد الدين للتاجر وتسجيله في المصروفات.');
+      });
+    }
+
+    function deleteVendorPayable(id) {
+      if (!confirm('حذف سجل هذا الدين نهائياً؟')) return;
+      db.collection("accounting_payables").doc(id).delete().then(() => showToast('تم حذف السجل.'));
+    }
+
+    function renderVendorPayables() {
+      const cont = document.getElementById('payables-list-container');
+      const summaryEl = document.getElementById('total-payables-summary');
+      const bankRate = parseFloat(settings.rateBank) || 7.2;
+
+      const unpaidLyd = vendorPayables
+        .filter(p => p.status !== 'paid')
+        .reduce((sum, p) => {
+          const amt = Number(p.amount) || 0;
+          return sum + (p.currency === 'USD' ? amt * bankRate : amt);
+        }, 0);
+
+      summaryEl.innerText = `إجمالي الديون التي عليك (غير مسددة): ${unpaidLyd.toFixed(2)} د.ل`;
+      cont.innerHTML = '';
+
+      if (vendorPayables.length === 0) {
+        cont.innerHTML = '<p style="text-align:center; color:var(--muted); padding:10px;">لا توجد ديون مسجلة عليك للتجار حالياً.</p>';
+        return;
+      }
+
+      vendorPayables.forEach(p => {
+        const isPaid = p.status === 'paid';
+        const currLabel = p.currency === 'USD' ? '$' : 'د.ل';
+        cont.innerHTML += `
+          <div class="data-card" style="opacity:${isPaid ? '0.6' : '1'};">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>🏪 ${escapeHtml(p.vendor)}</strong>
+              <span class="badge-pill" style="background:${isPaid ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)'}; color:${isPaid ? 'var(--accent)' : 'var(--danger)'};">
+                ${escapeHtml(p.amount)} ${currLabel} (${isPaid ? 'مسدد ✅' : 'مستحق عليك'})
+              </span>
+            </div>
+            <div style="color:var(--muted); font-size:0.78rem;">📝 ${escapeHtml(p.note || 'بدون تفاصيل')} | 📅 ${escapeHtml(p.date || '')}</div>
+            <div class="actions-bar">
+              ${!isPaid ? `<button class="btn-success" onclick="markPayableAsSettled('${escapeHtml(p.id)}')">تأكيد السداد للتاجر ✅</button>` : ''}
+              <button class="btn-danger" onclick="deleteVendorPayable('${escapeHtml(p.id)}')">حذف</button>
             </div>
           </div>
         `;
@@ -1281,7 +1563,7 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           localImageBase64 = canvas.toDataURL('image/jpeg', 0.8);
-          
+
           const preview = document.getElementById('img-preview');
           preview.src = localImageBase64;
           preview.style.display = 'block';
