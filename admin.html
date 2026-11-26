@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>بوابة إدارة متجر أنس المستقلة</title>
+  <title>بوابة إدارة متجر أنس الخاصة</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -201,35 +201,35 @@
     <img id="modal-full-img" src="" alt="معاينة">
   </div>
 
-  <!-- تسجيل الدخول الإداري -->
+  <!-- تسجيل الدخول الخاص بالمالك فقط -->
   <div id="login-box" style="max-width: 420px; margin: 6rem auto; text-align: center;" class="card">
-    <div style="font-size: 2.3rem; margin-bottom: 6px;">🔐</div>
-    <h2 style="border:none; color:#38bdf8; margin-bottom: 4px;">بوابة الإدارة المستقلة</h2>
-    <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">نظام دخول خاص بطاقم ومشرفي متجر أنس</p>
+    <div style="font-size: 2.3rem; margin-bottom: 6px;">🔒</div>
+    <h2 style="border:none; color:#38bdf8; margin-bottom: 4px;">بوابة إدارة متجر أنس</h2>
+    <p style="font-size:0.8rem; color:var(--muted); margin-bottom:14px;">دخول مقصور على حساب المالك فقط</p>
 
     <div class="form-group" style="text-align:right;">
-      <label>اسم المستخدم الإداري:</label>
-      <input type="text" id="admin-user-input" placeholder="مثال: anas">
+      <label>البريد الإلكتروني:</label>
+      <input type="email" id="admin-email-input" autocomplete="username" placeholder="anasalaian06@gmail.com">
     </div>
 
     <div class="form-group" style="text-align:right;">
-      <label>كلمة المرور الخاصة بالإدارة:</label>
-      <input type="password" id="admin-pass-input" placeholder="••••••••" onkeydown="if(event.key === 'Enter') handleStaffLogin()">
+      <label>كلمة السر:</label>
+      <input type="password" id="admin-pass-input" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key === 'Enter') handleOwnerLogin()">
     </div>
 
-    <button class="btn" id="login-btn" onclick="handleStaffLogin()">تسجيل الدخول للنظام 🚀</button>
+    <button class="btn" id="login-btn" onclick="handleOwnerLogin()">تسجيل الدخول 🚀</button>
   </div>
 
-  <!-- لوحة التحكم بعد فتح القفل -->
+  <!-- لوحة التحكم بعد التحقق من هوية المالك -->
   <div id="admin-panel" style="display: none;">
     <div class="header">
       <div>
         <h1>⚙️ نظام إدارة متجر أنس السحابي</h1>
-        <span id="current-staff-display" style="font-size:0.75rem; color:#38bdf8;"></span>
+        <span id="current-owner-display" style="font-size:0.75rem; color:#38bdf8;"></span>
       </div>
       <div style="display:flex; gap:8px; align-items:center;">
-        <span class="status-badge">جلسة إدارية نشطة ✅</span>
-        <button onclick="handleStaffLogout()" style="background:#ef4444; border:none; color:white; padding:5px 10px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:0.75rem;">قفل وخروج</button>
+        <span class="status-badge">جلسة المالك نشطة ✅</span>
+        <button onclick="handleOwnerLogout()" style="background:#ef4444; border:none; color:white; padding:5px 10px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:0.75rem;">قفل وخروج</button>
       </div>
     </div>
 
@@ -238,14 +238,12 @@
       <button class="tab-btn" onclick="switchTab('services-tab', this)">📦 الخدمات والأسعار</button>
       <button class="tab-btn" onclick="switchTab('rates-tab', this)">💳 طرق الدفع والصرف</button>
       <button class="tab-btn" onclick="switchTab('orders-tab', this)">📥 سجل الطلبات</button>
-      <button class="tab-btn" onclick="switchTab('staff-tab', this)">👥 طاقم الإدارة</button>
       <button class="tab-btn" onclick="switchTab('telegram-tab', this)">🔔 إشعارات التيليجرام</button>
       <button class="tab-btn" onclick="switchTab('coupons-tab', this)">🎟️ الكوبونات</button>
     </div>
 
     <!-- 0. Accounting & Financial Management -->
     <div id="accounting-tab" class="tab-content active">
-      <!-- الملخص المالي العام -->
       <div class="card">
         <h2>📈 الملخص المالي العام ورأس المال</h2>
         <div class="grid-4" style="margin-bottom: 12px;">
@@ -262,17 +260,16 @@
           <div class="stat-box">
             <span class="stat-label">📊 صافي الأرباح / الخسائر</span>
             <span class="stat-val" id="stat-net-profit">0.00 د.ل</span>
-            <span class="stat-sub" id="stat-today-income">إيرادات اليوم: 0.00 د.ل</span>
+            <span class="stat-sub" id="stat-today-income">إجمالي دخل اليوم: 0.00 د.ل</span>
           </div>
           <div class="stat-box">
             <span class="stat-label">🧾 الديون لك / الديون عليك</span>
-            <span class="stat-val" id="stat-total-debts" style="color: var(--gold);">0.00 د.ل</span>
+            <span class="stat-val" id="stat-total-debts" style="color: var(--gold);">لك: 0.00 د.ل</span>
             <span class="stat-sub" id="stat-total-payables" style="color: var(--danger);">عليك للتجار: 0.00 د.ل</span>
           </div>
         </div>
       </div>
 
-      <!-- تحديث الأرصدة الفعلية ورأس المال -->
       <div class="card">
         <h2>💼 جرد الأرصدة الحالية ورأس المال</h2>
         <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">حدّث أرصدتك الفعلية المتوفرة حالياً في كل قناة (رصيد ليبيانا، رصيد مدار، تحويل مصرفي، كاش، USDT) ورأس المال لحساب إجمالي السيولة وصافي الربح بدقة.</p>
@@ -305,7 +302,6 @@
         <button class="btn btn-success" onclick="saveAccountingBalances()">💾 حفظ وتحديث الأرصدة ورأس المال</button>
       </div>
 
-      <!-- تسجيل المبيعات اليومية -->
       <div class="card">
         <h2>🛒 تسجيل المبيعات اليومية</h2>
         <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">سجّل أي عملية بيع يومية (مثال: بيع بقيمة 500 د.ل) ليتم احتسابها ضمن مبيعات وإيرادات اليوم تلقائياً.</p>
@@ -341,7 +337,6 @@
       </div>
 
       <div class="grid-2">
-        <!-- الديون التي لك عند الزبائن -->
         <div class="card">
           <h2>📥 الديون التي لك عند الزبائن (الذمم المدينة)</h2>
           <div class="grid-2">
@@ -375,7 +370,6 @@
           <div id="debts-list-container"></div>
         </div>
 
-        <!-- الديون التي عليك للتجار -->
         <div class="card">
           <h2>📤 الديون التي عليك للتجار والموردين (الذمم الدائنة)</h2>
           <div class="grid-2">
@@ -413,7 +407,6 @@
         </div>
       </div>
 
-      <!-- دفتر القيود اليومية (إيرادات / مصروفات / خسائر) -->
       <div class="card">
         <h2>📒 دفتر القيود اليومية (إيرادات / مصروفات / خسائر)</h2>
         <div class="grid-4">
@@ -461,34 +454,6 @@
           </select>
         </div>
         <div id="ledger-list-container"></div>
-      </div>
-    </div>
-
-    <!-- 1. Staff Management -->
-    <div id="staff-tab" class="tab-content">
-      <div class="card">
-        <h2>👥 إضافة مسؤول جديد للإدارة</h2>
-        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">أنشئ اسم مستخدم وكلمة مرور لأي شريك أو مشرف معك في الإدارة.</p>
-        <div class="grid-3">
-          <div class="form-group">
-            <label>اسم المستخدم (بدون مسافات):</label>
-            <input type="text" id="new-staff-user" placeholder="مثال: ahmed_mod">
-          </div>
-          <div class="form-group">
-            <label>كلمة المرور:</label>
-            <input type="text" id="new-staff-pass" placeholder="اختر كلمة سر للمشرف">
-          </div>
-          <div class="form-group">
-            <label>الاسم أو المسمى:</label>
-            <input type="text" id="new-staff-title" placeholder="مشرف مبيعات / دعم">
-          </div>
-        </div>
-        <button class="btn btn-success" onclick="addNewStaffAccount()">+ حفظ وحساب المسؤول</button>
-      </div>
-
-      <div class="card">
-        <h2>🛡️ حسابات المسؤولين الحالية المعتمدة</h2>
-        <div id="staff-list-container"></div>
       </div>
     </div>
 
@@ -668,6 +633,8 @@
   </div>
 
   <script>
+    const ALLOWED_OWNER_EMAIL = "anasalaian06@gmail.com";
+
     function escapeHtml(str) {
       if (!str) return '';
       return String(str)
@@ -691,15 +658,13 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
-    let currentStaff = null;
-    let staffAccounts = [];
     let services = [];
     let coupons = [];
     let orders = [];
     let settings = { rateBank: 7.2, rateLibyana: 8.5, rateMadar: 8.7 };
     let localImageBase64 = "";
+    let listenersInitialized = false;
 
-    // بيانات المحاسبة والمبيعات والديون
     let accBalances = {
       capital: 0,
       libyana: 0,
@@ -713,15 +678,14 @@
     let dailySales = [];
     let ledgerEntries = [];
 
-    // مؤقت القفل التلقائي بعد 15 دقيقة من عدم النشاط
     let sessionIdleTimer = null;
     const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 
     function resetIdleLockTimer() {
-      if (!currentStaff) return;
+      if (!auth.currentUser) return;
       if (sessionIdleTimer) clearTimeout(sessionIdleTimer);
       sessionIdleTimer = setTimeout(() => {
-        handleStaffLogout();
+        handleOwnerLogout();
         showToast("🔒 تم قفل الجلسة تلقائياً لحماية البيانات المالية.", true);
       }, IDLE_TIMEOUT_MS);
     }
@@ -757,102 +721,78 @@
       const saleDateInput = document.getElementById('sale-date');
       if (saleDateInput) saleDateInput.value = getTodayISO();
 
-      const savedStaff = sessionStorage.getItem('anas_staff_session');
-      if (savedStaff && auth.currentUser) {
-        try {
-          currentStaff = JSON.parse(savedStaff);
-          unlockDashboard();
-        } catch (e) {
-          sessionStorage.removeItem('anas_staff_session');
+      auth.onAuthStateChanged(async (user) => {
+        if (user && user.email && user.email.toLowerCase() === ALLOWED_OWNER_EMAIL) {
+          unlockDashboard(user.email);
+        } else {
+          if (user) {
+            await auth.signOut();
+            showToast('⛔ هذا الحساب غير مصرح له بالدخول.', true);
+          }
+          lockDashboard();
         }
-      }
+      });
     });
 
-    async function handleStaffLogin() {
-      const user = document.getElementById('admin-user-input').value.trim().toLowerCase();
-      const pass = document.getElementById('admin-pass-input').value.trim();
+    async function handleOwnerLogin() {
+      const email = document.getElementById('admin-email-input').value.trim().toLowerCase();
+      const pass = document.getElementById('admin-pass-input').value;
       const btn = document.getElementById('login-btn');
 
-      if (!user || !pass) {
-        showToast('يرجى كتابة اسم المستخدم وكلمة المرور', true);
+      if (!email || !pass) {
+        showToast('يرجى إدخال البريد الإلكتروني وكلمة السر', true);
+        return;
+      }
+
+      if (email !== ALLOWED_OWNER_EMAIL) {
+        showToast('⛔ الدخول مقصور على حساب المالك فقط.', true);
         return;
       }
 
       btn.disabled = true;
-      btn.innerText = 'جاري التحقق الإداري...';
+      btn.innerText = 'جاري التحقق...';
 
       try {
-        try {
-          if (!auth.currentUser) {
-            await auth.signInAnonymously();
-          }
-        } catch(authErr) {
-          console.warn("Auth note:", authErr);
-        }
-
-        const staffRef = db.collection("admin_staff").doc(user);
-        const doc = await staffRef.get();
-
-        if (!doc.exists) {
-          const checkEmpty = await db.collection("admin_staff").limit(1).get();
-          if (checkEmpty.empty && user === "anas") {
-            const masterAcc = {
-              username: "anas",
-              password: pass,
-              title: "المدير العام والمالك 👑",
-              createdAt: Date.now()
-            };
-            await staffRef.set(masterAcc);
-            currentStaff = masterAcc;
-            sessionStorage.setItem('anas_staff_session', JSON.stringify(masterAcc));
-            showToast('👑 تم تثبيت حساب المدير العام بنجاح!');
-            unlockDashboard();
-            return;
-          } else {
-            showToast('⛔ بيانات الإدارة غير صحيحة!', true);
-            return;
-          }
-        }
-
-        const staffData = doc.data();
-        if (staffData.password === pass) {
-          currentStaff = staffData;
-          sessionStorage.setItem('anas_staff_session', JSON.stringify(staffData));
-          showToast(`✅ مرحباً بك: ${staffData.title || staffData.username}`);
-          unlockDashboard();
-        } else {
-          showToast('⛔ كلمة المرور غير صحيحة!', true);
-        }
+        await auth.signInWithEmailAndPassword(email, pass);
+        showToast('✅ تم تسجيل الدخول بنجاح');
       } catch (err) {
-        showToast('خطأ اتصال: ' + err.message, true);
+        let errMsg = 'فشل تسجيل الدخول: تأكد من البريد وكلمة السر.';
+        if (err.code === 'auth/operation-not-allowed') {
+          errMsg = 'يرجى تفعيل تسجيل الدخول بالبريد وكلمة السر في Firebase Authentication.';
+        }
+        showToast(errMsg, true);
       } finally {
         btn.disabled = false;
-        btn.innerText = 'تسجيل الدخول للنظام 🚀';
+        btn.innerText = 'تسجيل الدخول 🚀';
       }
     }
 
-    function unlockDashboard() {
+    function unlockDashboard(ownerEmail) {
       document.getElementById('login-box').style.display = 'none';
       document.getElementById('admin-panel').style.display = 'block';
-      document.getElementById('current-staff-display').innerText = `👤 المشرف المتصل: ${escapeHtml(currentStaff.title || currentStaff.username)}`;
+      document.getElementById('current-owner-display').innerText = `👤 المالك: ${escapeHtml(ownerEmail)}`;
       resetIdleLockTimer();
-      initAdmin();
+      if (!listenersInitialized) {
+        listenersInitialized = true;
+        initAdmin();
+      }
     }
 
-    function handleStaffLogout() {
+    function lockDashboard() {
       if (sessionIdleTimer) clearTimeout(sessionIdleTimer);
-      sessionStorage.removeItem('anas_staff_session');
-      auth.signOut();
-      currentStaff = null;
       document.getElementById('admin-panel').style.display = 'none';
       document.getElementById('login-box').style.display = 'block';
-      document.getElementById('admin-user-input').value = '';
+    }
+
+    async function handleOwnerLogout() {
+      if (sessionIdleTimer) clearTimeout(sessionIdleTimer);
+      await auth.signOut();
       document.getElementById('admin-pass-input').value = '';
-      showToast('تم إغلاق الجلسة بنجاح.');
+      lockDashboard();
+      showToast('تم قفل الجلسة بنجاح.');
     }
 
     function initAdmin() {
-      // 1. الاستماع لبيانات المحاسبة والأرصدة
       db.collection("accounting_balances").doc("main").onSnapshot(doc => {
         if (doc.exists) {
           accBalances = { ...accBalances, ...doc.data() };
@@ -866,7 +806,6 @@
         recalculateAccountingSummary();
       });
 
-      // 2. الاستماع لديون الزبائن (التي لك)
       db.collection("accounting_debts").onSnapshot(snap => {
         customerDebts = [];
         snap.forEach(d => customerDebts.push({ id: d.id, ...d.data() }));
@@ -875,7 +814,6 @@
         recalculateAccountingSummary();
       });
 
-      // 3. الاستماع للديون التي عليك للتجار
       db.collection("accounting_payables").onSnapshot(snap => {
         vendorPayables = [];
         snap.forEach(d => vendorPayables.push({ id: d.id, ...d.data() }));
@@ -884,7 +822,6 @@
         recalculateAccountingSummary();
       });
 
-      // 4. الاستماع للمبيعات اليومية
       db.collection("accounting_sales").onSnapshot(snap => {
         dailySales = [];
         snap.forEach(d => dailySales.push({ id: d.id, ...d.data() }));
@@ -893,7 +830,6 @@
         recalculateAccountingSummary();
       });
 
-      // 5. الاستماع لدفتر اليومية (الإيرادات والمصروفات والخسائر)
       db.collection("accounting_ledger").onSnapshot(snap => {
         ledgerEntries = [];
         snap.forEach(d => ledgerEntries.push({ id: d.id, ...d.data() }));
@@ -902,14 +838,6 @@
         recalculateAccountingSummary();
       });
 
-      // 6. طاقم الإدارة
-      db.collection("admin_staff").onSnapshot(snap => {
-        staffAccounts = [];
-        snap.forEach(d => staffAccounts.push({ id: d.id, ...d.data() }));
-        renderStaffList();
-      });
-
-      // 7. الإعدادات العامة وأسعار الصرف
       db.collection("settings").doc("main").onSnapshot(doc => {
         if (doc.exists) {
           settings = { ...settings, ...doc.data() };
@@ -934,7 +862,6 @@
         }
       });
 
-      // 8. الطلبات السابقة
       db.collection("orders").onSnapshot(snap => {
         orders = [];
         snap.forEach(d => orders.push({ id: d.id, ...d.data() }));
@@ -942,14 +869,12 @@
         renderOrdersList();
       });
 
-      // 9. الخدمات الحالية المحفوظة
       db.collection("services").onSnapshot(snap => {
         services = [];
         snap.forEach(d => services.push({ id: d.id, ...d.data() }));
         renderServicesList();
       });
 
-      // 10. الكوبونات
       db.collection("coupons").onSnapshot(snap => {
         coupons = [];
         snap.forEach(d => coupons.push({ id: d.id, ...d.data() }));
@@ -959,7 +884,6 @@
       resetForm();
     }
 
-    // ================= دوال النظام المحاسبي =================
     function saveAccountingBalances() {
       const data = {
         capital: parseFloat(document.getElementById('acc-capital').value) || 0,
@@ -968,8 +892,7 @@
         bank: parseFloat(document.getElementById('acc-bal-bank').value) || 0,
         cash: parseFloat(document.getElementById('acc-bal-cash').value) || 0,
         usdt: parseFloat(document.getElementById('acc-bal-usdt').value) || 0,
-        updatedAt: Date.now(),
-        updatedBy: currentStaff ? currentStaff.username : 'admin'
+        updatedAt: Date.now()
       };
 
       db.collection("accounting_balances").doc("main").set(data, { merge: true }).then(() => {
@@ -990,7 +913,6 @@
       const totalLiquidityUsd = bankRate > 0 ? (totalLiquidityLyd / bankRate) : 0;
       const capital = Number(accBalances.capital) || 0;
 
-      // الديون غير المسددة لك عند الزبائن
       const activeDebtsLyd = customerDebts
         .filter(d => d.status !== 'paid')
         .reduce((sum, d) => {
@@ -998,7 +920,6 @@
           return sum + (d.currency === 'USD' ? amt * bankRate : amt);
         }, 0);
 
-      // الديون غير المسددة التي عليك للتجار
       const activePayablesLyd = vendorPayables
         .filter(p => p.status !== 'paid')
         .reduce((sum, p) => {
@@ -1008,12 +929,10 @@
 
       const todayStr = getTodayISO();
 
-      // مبيعات اليوم
       const todaySalesTotal = dailySales
         .filter(s => s.date === todayStr)
         .reduce((sum, s) => sum + (Number(s.amount) || 0), 0);
 
-      // إيرادات اليوم وصافي قيود الدفتر
       let todayExtraIncome = 0;
       let ledgerNet = 0;
 
@@ -1029,7 +948,6 @@
 
       const todayTotalIncome = todaySalesTotal + todayExtraIncome;
 
-      // صافي الربح أو الخسارة = (السيولة الحالية + الديون لك - الديون عليك - رأس المال)
       const hasBalances = totalLiquidityLyd > 0 || capital > 0;
       const netProfit = hasBalances
         ? ((totalLiquidityLyd + activeDebtsLyd - activePayablesLyd) - capital)
@@ -1065,8 +983,7 @@
         channel,
         date,
         note,
-        createdAt: Date.now(),
-        recordedBy: currentStaff ? currentStaff.username : 'admin'
+        createdAt: Date.now()
       }).then(() => {
         showToast(`✅ تم تسجيل مبيعات بقيمة ${amount.toFixed(2)} د.ل`);
         document.getElementById('sale-amount').value = '';
@@ -1366,81 +1283,6 @@
             <div style="display:flex; justify-content:space-between; color:var(--muted); font-size:0.76rem;">
               <span>${label} | ${escapeHtml(entry.channel || '')} | 📅 ${escapeHtml(entry.date || '')}</span>
               <button style="background:none; border:none; color:var(--danger); cursor:pointer; font-weight:bold;" onclick="deleteLedgerEntry('${escapeHtml(entry.id)}')">حذف ✕</button>
-            </div>
-          </div>
-        `;
-      });
-    }
-
-    // ================= إدارة الطاقم والخدمات =================
-    async function addNewStaffAccount() {
-      const u = document.getElementById('new-staff-user').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
-      const p = document.getElementById('new-staff-pass').value.trim();
-      const t = document.getElementById('new-staff-title').value.trim() || 'مشرف';
-
-      if (!u || !p) {
-        showToast('يرجى تحديد اسم المستخدم وكلمة المرور', true);
-        return;
-      }
-
-      try {
-        await db.collection("admin_staff").doc(u).set({
-          username: u,
-          password: p,
-          title: t,
-          addedBy: currentStaff.username,
-          createdAt: Date.now()
-        });
-        showToast(`✅ تم إنشاء حساب المشرف (${u}) بنجاح!`);
-        document.getElementById('new-staff-user').value = '';
-        document.getElementById('new-staff-pass').value = '';
-        document.getElementById('new-staff-title').value = '';
-      } catch (err) {
-        showToast('خطأ: ' + err.message, true);
-      }
-    }
-
-    async function editStaffPass(username, oldPass) {
-      const newP = prompt(`أدخل كلمة المرور الجديدة للمشرف (${username}):`, oldPass);
-      if (newP && newP.trim().length > 0) {
-        await db.collection("admin_staff").doc(username).update({ password: newP.trim() });
-        showToast('تم تعديل كلمة المرور بنجاح!');
-      }
-    }
-
-    async function deleteStaffAccount(username) {
-      if (username === currentStaff.username) {
-        showToast('لا يمكنك حذف الحساب الذي تستخدمه حالياً!', true);
-        return;
-      }
-      if (!confirm(`هل أنت متأكد من حذف حساب المشرف (${username}) نهائياً؟`)) return;
-
-      await db.collection("admin_staff").doc(username).delete();
-      showToast('تم حذف حساب المشرف.');
-    }
-
-    function renderStaffList() {
-      const cont = document.getElementById('staff-list-container');
-      cont.innerHTML = '';
-
-      if (staffAccounts.length === 0) {
-        cont.innerHTML = '<p style="text-align:center; color:var(--muted); padding:10px;">لا توجد حسابات مضافة.</p>';
-        return;
-      }
-
-      staffAccounts.forEach(acc => {
-        const isMe = (acc.username === currentStaff.username);
-        cont.innerHTML += `
-          <div class="data-card" style="flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap;">
-            <div>
-              <strong style="color:#38bdf8;">${escapeHtml(acc.title || acc.username)}</strong>
-              <div style="color:var(--muted); font-size:0.8rem;">اسم المستخدم: <strong style="color:#fff;">${escapeHtml(acc.username)}</strong> | كلمة المرور: <span style="font-family:monospace; color:var(--gold);">${escapeHtml(acc.password)}</span></div>
-            </div>
-            <div style="display:flex; gap:6px; margin-top:4px;">
-              <button class="btn-edit" style="padding:5px 10px; border:none; border-radius:6px; font-weight:bold; cursor:pointer;" onclick="editStaffPass('${escapeHtml(acc.username)}', '${escapeHtml(acc.password)}')">تغيير كلمة السر</button>
-              ${isMe ? '<span style="color:var(--gold); font-size:0.8rem; align-self:center;">(أنت)</span>' : `
-                <button class="btn-del-row" style="padding:5px 10px;" onclick="deleteStaffAccount('${escapeHtml(acc.username)}')">حذف</button>
-              `}
             </div>
           </div>
         `;
