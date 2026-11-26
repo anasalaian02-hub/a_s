@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة الإدارة والمحاسبة | متجر أنس</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --bg: #f4f8fc;
+      --surface: #ffffff;
+      --surface-subtle: #eff6ff;
+      --border: #dbeafe;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-soft: #e0f2fe;
+      --accent: #059669;
+      --accent-soft: #d1fae5;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --shadow: 0 6px 20px -6px rgba(2, 132, 199, 0.12);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-subtle: #0f172a;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --primary-soft: rgba(56, 189, 248, 0.14);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .login-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .login-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .login-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .wallets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 768px) {
+      .wallets-grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .wallet-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .wallet-card.total {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, var(--primary) 0%, #2563eb 100%);
+      color: #ffffff;
+      border: none;
+    }
+
+    @media (min-width: 768px) {
+      .wallet-card.total {
+        grid-column: auto;
+      }
+    }
+
+    .wallet-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .wallet-card.total .wallet-label {
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .wallet-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .wallet-card.total .wallet-val {
+      color: #ffffff;
+    }
+
+    .wallet-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .wallet-card.total .wallet-sub {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .form-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .form-grid.cols-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .form-grid.cols-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn.secondary {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn.success {
+      background: var(--accent);
+    }
+
+    .btn.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+    }
+
+    .btn.sm {
+      padding: 5px 10px;
+      font-size: 0.75rem;
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-row {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .item-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .item-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge.green {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge.red {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .live-preview {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      grid-column: 1 / -1;
+    }
+
+    .pkg-builder {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .pkg-row {
+      display: grid;
+      grid-template-columns: 1fr 110px auto;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 16px;
+      right: 16px;
+      max-width: 420px;
+      margin: 0 auto;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+      z-index: 99;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- Login View -->
+  <section id="login-view" class="login-wrap">
+    <div class="login-card">
+      <h1 class="login-title">إدارة متجر أنس</h1>
+      <p class="login-sub">سجل الدخول للوصول إلى المحاسبة والمبيعات وإدارة الخدمات</p>
+      <form id="login-form" class="form-grid" onsubmit="handleLogin(event)">
+        <div class="field full">
+          <label for="login-email">البريد الإلكتروني</label>
+          <input type="email" id="login-email" required autocomplete="username">
+        </div>
+        <div class="field full">
+          <label for="login-pass">كلمة المرور</label>
+          <input type="password" id="login-pass" required autocomplete="current-password">
+        </div>
+        <div class="field full">
+          <button type="submit" class="btn">دخول إلى لوحة الإدارة</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Admin Dashboard -->
+  <div id="admin-view" style="display:none;">
+    <header class="header">
+      <div class="header-inner">
+        <div class="brand-title">لوحة الإدارة والمحاسبة — متجر أنس</div>
+        <div class="header-actions">
+          <button type="button" class="btn secondary sm" onclick="toggleTheme()" id="theme-btn">الوضع الليلي</button>
+          <a href="./index.html" target="_blank" rel="noopener noreferrer" class="btn secondary sm">معاينة المتجر</a>
+          <button type="button" class="btn danger sm" onclick="handleLogout()">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Wallets Summary (Always Visible) -->
+      <section class="wallets-grid" aria-label="ملخص الأرصدة المتوفرة">
+        <div class="wallet-card">
+          <div class="wallet-label">رصيد ليبيانا المتوفر</div>
+          <div class="wallet-val" id="w-libyana">0.00 د.ل</div>
+          <div class="wallet-sub" id="w-libyana-usd">≈ $0.00</div>
+        </div>
+        <div class="wallet-card">
+          <div class="wallet-label">رصيد المدار المتوفر</div>
+          <div class="wallet-val" id="w-madar">0.00 د.ل</div>
+          <div class="wallet-sub" id="w-madar-usd">≈ $0.00</div>
+        </div>
+        <div class="wallet-card">
+          <div class="wallet-label">التحويل المصرفي المتوفر</div>
+          <div class="wallet-val" id="w-bank">0.00 د.ل</div>
+          <div class="wallet-sub" id="w-bank-usd">≈ $0.00</div>
+        </div>
+        <div class="wallet-card">
+          <div class="wallet-label">رصيد USDT المتوفر</div>
+          <div class="wallet-val" id="w-usdt">$0.00</div>
+          <div class="wallet-sub" id="w-usdt-lyd">≈ 0.00 د.ل</div>
+        </div>
+        <div class="wallet-card total">
+          <div class="wallet-label">المجموع الكلي للأرصدة</div>
+          <div class="wallet-val" id="w-total-lyd">0.00 د.ل</div>
+          <div class="wallet-sub" id="w-total-usd">المعادل بالدولار: $0.00</div>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" onclick="switchTab('sales', this)">المبيعات وربط الأرصدة</button>
+        <button type="button" class="tab-btn" onclick="switchTab('accounting', this)">المحاسبة وتعديل الأرصدة</button>
+        <button type="button" class="tab-btn" onclick="switchTab('debts', this)">الديون (لك / عليك)</button>
+        <button type="button" class="tab-btn" onclick="switchTab('services', this)">الخدمات والأسعار</button>
+        <button type="button" class="tab-btn" onclick="switchTab('settings', this)">الإعدادات وأسعار الصرف</button>
+      </nav>
+
+      <!-- TAB 1: SALES -->
+      <section id="tab-sales" class="panel active">
+        <div class="card">
+          <div class="card-title">
+            <span>تسجيل عملية بيع جديدة (مربوطة بالأرصدة)</span>
+            <span class="badge green" id="sales-today-summary">مبيعات اليوم: 0</span>
+          </div>
+
+          <form id="sale-form" class="form-grid cols-3" onsubmit="recordSale(event)">
+            <div class="field">
+              <label for="sale-service">اختر الخدمة (اختياري)</label>
+              <select id="sale-service" onchange="fillSaleFromService()">
+                <option value="">-- خدمة مخصصة / كتابة يدوية --</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="sale-title">اسم الخدمة / الباقة</label>
+              <input type="text" id="sale-title" placeholder="مثال: شدات ببجي 660" required>
+            </div>
+
+            <div class="field">
+              <label for="sale-customer">اسم الزبون / رقم الحساب (اختياري)</label>
+              <input type="text" id="sale-customer" placeholder="مثال: أحمد - ID 51234">
+            </div>
+
+            <div class="field">
+              <label for="sale-wallet">وسيلة الدفع المستلمة (تُضاف لرصيدها)</label>
+              <select id="sale-wallet" onchange="updateSalePreview()" required>
+                <option value="libyana">رصيد ليبيانا (د.ل)</option>
+                <option value="madar">رصيد المدار (د.ل)</option>
+                <option value="bank">تحويل مصرفي (د.ل)</option>
+                <option value="usdt">USDT ($)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="sale-amount">المبلغ المستلم من الزبون</label>
+              <input type="number" step="0.01" min="0" id="sale-amount" placeholder="0.00" oninput="updateSalePreview()" required>
+            </div>
+
+            <div class="field">
+              <label for="sale-cost-wallet">محفظة خصم التكلفة (إن وجدت)</label>
+              <select id="sale-cost-wallet" onchange="updateSalePreview()">
+                <option value="none">بدون خصم تكلفة</option>
+                <option value="usdt">خصم من USDT ($)</option>
+                <option value="bank">خصم من التحويل المصرفي (د.ل)</option>
+                <option value="libyana">خصم من رصيد ليبيانا (د.ل)</option>
+                <option value="madar">خصم من رصيد المدار (د.ل)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="sale-cost-amount">قيمة التكلفة المخصومة</label>
+              <input type="number" step="0.01" min="0" id="sale-cost-amount" value="0" oninput="updateSalePreview()">
+            </div>
+
+            <div id="sale-live-preview" class="live-preview">
+              سيتم إضافة 0.00 د.ل إلى رصيد ليبيانا المتوفر.
+            </div>
+
+            <div class="field full">
+              <button type="submit" class="btn success">حفظ البيع وتحديث الرصيد المتوفر</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>سجل المبيعات</span>
+            <span class="badge" id="sales-count">0 عملية</span>
+          </div>
+          <div id="sales-list" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ACCOUNTING & WALLET ADJUSTMENTS -->
+      <section id="tab-accounting" class="panel">
+        <div class="card">
+          <div class="card-title">ضبط الأرصدة الحالية يدوياً أو تسجيل شحن / سحب</div>
+          <form class="form-grid cols-4" onsubmit="saveManualWallets(event)">
+            <div class="field">
+              <label for="edit-libyana">رصيد ليبيانا الحالي (د.ل)</label>
+              <input type="number" step="0.01" id="edit-libyana" required>
+            </div>
+            <div class="field">
+              <label for="edit-madar">رصيد المدار الحالي (د.ل)</label>
+              <input type="number" step="0.01" id="edit-madar" required>
+            </div>
+            <div class="field">
+              <label for="edit-bank">رصيد التحويل المصرفي (د.ل)</label>
+              <input type="number" step="0.01" id="edit-bank" required>
+            </div>
+            <div class="field">
+              <label for="edit-usdt">رصيد USDT الحالي ($)</label>
+              <input type="number" step="0.01" id="edit-usdt" required>
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn">حفظ وتحديث الأرصدة الأربعة</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">حركة سريعة على رصيد واحد (تغذية / مصروف / تحويل)</div>
+          <form class="form-grid cols-4" onsubmit="applyWalletMovement(event)">
+            <div class="field">
+              <label for="mov-wallet">الرصيد</label>
+              <select id="mov-wallet">
+                <option value="libyana">رصيد ليبيانا (د.ل)</option>
+                <option value="madar">رصيد المدار (د.ل)</option>
+                <option value="bank">تحويل مصرفي (د.ل)</option>
+                <option value="usdt">USDT ($)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mov-type">نوع الحركة</label>
+              <select id="mov-type">
+                <option value="in">إضافة (+) شحن رصيد</option>
+                <option value="out">خصم (-) سحب / مصروف</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="mov-amount">المبلغ</label>
+              <input type="number" step="0.01" min="0.01" id="mov-amount" required>
+            </div>
+            <div class="field">
+              <label for="mov-note">البيان / السبب</label>
+              <input type="text" id="mov-note" placeholder="مثال: تعبئة رصيد ليبيانا" required>
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn success">تنفيذ الحركة وتحديث الرصيد</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">دفتر حركات الأرصدة</div>
+          <div id="ledger-list" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DEBTS -->
+      <section id="tab-debts" class="panel">
+        <div class="card">
+          <div class="card-title">تسجيل دين جديد</div>
+          <form class="form-grid cols-4" onsubmit="addDebt(event)">
+            <div class="field">
+              <label for="debt-type">النوع</label>
+              <select id="debt-type">
+                <option value="receivable">دين لي عند زبون</option>
+                <option value="payable">دين عليّ لمورد</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="debt-person">اسم الشخص</label>
+              <input type="text" id="debt-person" required>
+            </div>
+            <div class="field">
+              <label for="debt-amount">المبلغ</label>
+              <input type="number" step="0.01" min="0.01" id="debt-amount" required>
+            </div>
+            <div class="field">
+              <label for="debt-curr">العملة / الوسيلة</label>
+              <select id="debt-curr">
+                <option value="libyana">ليبيانا (د.ل)</option>
+                <option value="madar">مدار (د.ل)</option>
+                <option value="bank">مصرفي (د.ل)</option>
+                <option value="usdt">USDT ($)</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="debt-note">ملاحظة</label>
+              <input type="text" id="debt-note" placeholder="تفاصيل الدين">
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn">حفظ الدين</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">قائمة الديون</div>
+          <div id="debts-list" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SERVICES -->
+      <section id="tab-services" class="panel">
+        <div class="card">
+          <div class="card-title">
+            <span id="srv-form-heading">إضافة خدمة جديدة</span>
+            <button type="button" class="btn secondary sm" onclick="resetServiceForm()">تفريغ النموذج</button>
+          </div>
+          <form id="service-form" class="form-grid" onsubmit="saveService(event)">
+            <input type="hidden" id="srv-id">
+            <div class="field">
+              <label for="srv-title">اسم الخدمة</label>
+              <input type="text" id="srv-title" required>
+            </div>
+            <div class="field">
+              <label for="srv-cat">التصنيف</label>
+              <input type="text" id="srv-cat" placeholder="ألعاب، اشتراكات، بطاقات..." required>
+            </div>
+            <div class="field">
+              <label for="srv-status">الحالة</label>
+              <select id="srv-status">
+                <option value="available">متوفرة</option>
+                <option value="unavailable">متوقفة</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="srv-delivery">مدة التسليم</label>
+              <input type="text" id="srv-delivery" placeholder="فوري / خلال 10 دقائق">
+            </div>
+            <div class="field full">
+              <label for="srv-img">رابط صورة الخدمة</label>
+              <input type="url" id="srv-img" placeholder="https://...">
+            </div>
+            <div class="field full">
+              <label for="srv-notes">طريقة الشحن والملاحظات للزبون</label>
+              <textarea id="srv-notes" rows="2" placeholder="يتم الشحن عن طريق ID الحساب..."></textarea>
+            </div>
+            <div class="field full">
+              <label>الباقات والأسعار بالدولار ($)</label>
+              <div id="pkg-builder" class="pkg-builder"></div>
+              <button type="button" class="btn secondary sm" style="margin-top:6px; width:fit-content;" onclick="addPkgRow()">+ إضافة باقة</button>
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn success">حفظ الخدمة في المتجر</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">الخدمات الحالية في المتجر</div>
+          <div id="services-list" class="list-stack"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SETTINGS -->
+      <section id="tab-settings" class="panel">
+        <div class="card">
+          <div class="card-title">أسعار الصرف وإعدادات المتجر</div>
+          <form class="form-grid cols-3" onsubmit="saveSettings(event)">
+            <div class="field">
+              <label for="set-libyana">سعر الدولار مقابل رصيد ليبيانا</label>
+              <input type="number" step="0.01" id="set-libyana" required>
+            </div>
+            <div class="field">
+              <label for="set-madar">سعر الدولار مقابل رصيد المدار</label>
+              <input type="number" step="0.01" id="set-madar" required>
+            </div>
+            <div class="field">
+              <label for="set-bank">سعر الدولار مقابل التحويل المصرفي</label>
+              <input type="number" step="0.01" id="set-bank" required>
+            </div>
+            <div class="field">
+              <label for="set-wa">رقم الواتساب (مع رمز الدولة)</label>
+              <input type="text" id="set-wa" placeholder="218910000000">
+            </div>
+            <div class="field">
+              <label for="set-tg">معرف التليجرام (بدون @)</label>
+              <input type="text" id="set-tg" placeholder="AnasStore">
+            </div>
+            <div class="field">
+              <label for="set-logo">رابط شعار المتجر</label>
+              <input type="url" id="set-logo" placeholder="https://...">
+            </div>
+            <div class="field full">
+              <label for="set-notice">نص شريط الإشعارات السفلي</label>
+              <input type="text" id="set-notice" placeholder="اتركه فارغاً لإخفاء الشريط">
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn">حفظ الإعدادات</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const THEME_KEY = "anas_admin_theme_v1";
+    const firebaseConfig = {
+      apiKey: "AIzaSyBmj5tLDjfZg6s1dN3TsSgxHT9gOnM0HrY",
+      authDomain: "anas-store-c4fbb.firebaseapp.com",
+      projectId: "anas-store-c4fbb",
+      storageBucket: "anas-store-c4fbb.firebasestorage.app",
+      messagingSenderId: "759635975781",
+      appId: "1:759635975781:web:d8faa9c84d3ca9d0bd708c"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const WALLET_NAMES = {
+      libyana: "رصيد ليبيانا",
+      madar: "رصيد المدار",
+      bank: "تحويل مصرفي",
+      usdt: "USDT"
+    };
+
+    const state = {
+      wallets: { libyana: 0, madar: 0, bank: 0, usdt: 0 },
+      settings: {
+        rateBank: 7.2,
+        rateLibyana: 8.5,
+        rateMadar: 8.7,
+        waPhone: "218910000000",
+        tgUser: "AnasStore",
+        logoUrl: "",
+        noticeText: ""
+      },
+      sales: [],
+      ledger: [],
+      debts: [],
+      services: []
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.style.display = "none"; }, 3000);
+    }
+
+    function applyTheme(theme) {
+      const safe = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", safe);
+      localStorage.setItem(THEME_KEY, safe);
+      const btn = document.getElementById("theme-btn");
+      if (btn) btn.textContent = safe === "dark" ? "الوضع النهاري" : "الوضع الليلي";
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(cur === "light" ? "dark" : "light");
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatWalletAmount(wallet, amount) {
+      const num = Number(amount) || 0;
+      return wallet === "usdt" ? `$${num.toFixed(2)}` : `${num.toFixed(2)} د.ل`;
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const panel = document.getElementById(`tab-${tabId}`);
+      if (panel) panel.classList.add("active");
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const pass = document.getElementById("login-pass").value;
+      auth.signInWithEmailAndPassword(email, pass)
+        .catch((err) => showToast("خطأ في تسجيل الدخول: " + err.message));
+    }
+
+    function handleLogout() {
+      auth.signOut();
+    }
+
+    function renderWallets() {
+      const w = state.wallets;
+      const rLib = Number(state.settings.rateLibyana) || 8.5;
+      const rMad = Number(state.settings.rateMadar) || 8.7;
+      const rBank = Number(state.settings.rateBank) || 7.2;
+
+      const lib = Number(w.libyana) || 0;
+      const mad = Number(w.madar) || 0;
+      const bnk = Number(w.bank) || 0;
+      const usd = Number(w.usdt) || 0;
+
+      document.getElementById("w-libyana").textContent = `${lib.toFixed(2)} د.ل`;
+      document.getElementById("w-libyana-usd").textContent = `≈ $${(lib / rLib).toFixed(2)}`;
+
+      document.getElementById("w-madar").textContent = `${mad.toFixed(2)} د.ل`;
+      document.getElementById("w-madar-usd").textContent = `≈ $${(mad / rMad).toFixed(2)}`;
+
+      document.getElementById("w-bank").textContent = `${bnk.toFixed(2)} د.ل`;
+      document.getElementById("w-bank-usd").textContent = `≈ $${(bnk / rBank).toFixed(2)}`;
+
+      document.getElementById("w-usdt").textContent = `$${usd.toFixed(2)}`;
+      document.getElementById("w-usdt-lyd").textContent = `≈ ${(usd * rBank).toFixed(2)} د.ل`;
+
+      const totalLyd = lib + mad + bnk + (usd * rBank);
+      const totalUsd = (lib / rLib) + (mad / rMad) + (bnk / rBank) + usd;
+
+      document.getElementById("w-total-lyd").textContent = `${totalLyd.toFixed(2)} د.ل`;
+      document.getElementById("w-total-usd").textContent = `المعادل بالدولار: $${totalUsd.toFixed(2)}`;
+
+      document.getElementById("edit-libyana").value = lib;
+      document.getElementById("edit-madar").value = mad;
+      document.getElementById("edit-bank").value = bnk;
+      document.getElementById("edit-usdt").value = usd;
+
+      updateSalePreview();
+    }
+
+    function populateSaleServices() {
+      const sel = document.getElementById("sale-service");
+      const currentVal = sel.value;
+      let options = `<option value="">-- خدمة مخصصة / كتابة يدوية --</option>`;
+      state.services.forEach((srv) => {
+        const pkgs = Array.isArray(srv.packages) ? srv.packages : [];
+        if (pkgs.length) {
+          pkgs.forEach((pkg, idx) => {
+            options += `<option value="${escapeHtml(srv.id)}::${idx}">${escapeHtml(srv.title)} - ${escapeHtml(pkg.name)} ($${Number(pkg.priceUsd || 0).toFixed(2)})</option>`;
+          });
+        } else {
+          options += `<option value="${escapeHtml(srv.id)}::0">${escapeHtml(srv.title)}</option>`;
+        }
+      });
+      sel.innerHTML = options;
+      sel.value = currentVal;
+    }
+
+    function fillSaleFromService() {
+      const val = document.getElementById("sale-service").value;
+      if (!val) return;
+      const [srvId, pkgIdxStr] = val.split("::");
+      const srv = state.services.find((s) => s.id === srvId);
+      if (!srv) return;
+      const pkg = (srv.packages || [])[Number(pkgIdxStr)] || { name: "", priceUsd: 0 };
+      document.getElementById("sale-title").value = pkg.name ? `${srv.title} (${pkg.name})` : srv.title;
+
+      const wallet = document.getElementById("sale-wallet").value;
+      const usd = Number(pkg.priceUsd) || 0;
+      let price = usd;
+      if (wallet === "libyana") price = usd * (Number(state.settings.rateLibyana) || 8.5);
+      if (wallet === "madar") price = usd * (Number(state.settings.rateMadar) || 8.7);
+      if (wallet === "bank") price = usd * (Number(state.settings.rateBank) || 7.2);
+
+      document.getElementById("sale-amount").value = price.toFixed(2);
+      updateSalePreview();
+    }
+
+    function updateSalePreview() {
+      const wallet = document.getElementById("sale-wallet").value;
+      const amount = Number(document.getElementById("sale-amount").value) || 0;
+      const costWallet = document.getElementById("sale-cost-wallet").value;
+      const costAmount = Number(document.getElementById("sale-cost-amount").value) || 0;
+
+      const curBal = Number(state.wallets[wallet]) || 0;
+      const nextBal = wallet === costWallet ? curBal + amount - costAmount : curBal + amount;
+
+      let msg = `سيُضاف ${formatWalletAmount(wallet, amount)} إلى ${WALLET_NAMES[wallet]} (ليصبح المتوفر: ${formatWalletAmount(wallet, nextBal)}).`;
+      if (costWallet !== "none" && costAmount > 0 && costWallet !== wallet) {
+        const curCostBal = Number(state.wallets[costWallet]) || 0;
+        msg += ` وسيُخصم ${formatWalletAmount(costWallet, costAmount)} من ${WALLET_NAMES[costWallet]} (المتبقي: ${formatWalletAmount(costWallet, curCostBal - costAmount)}).`;
+      }
+      document.getElementById("sale-live-preview").textContent = msg;
+    }
+
+    async function recordSale(e) {
+      e.preventDefault();
+      const title = document.getElementById("sale-title").value.trim();
+      const customer = document.getElementById("sale-customer").value.trim();
+      const wallet = document.getElementById("sale-wallet").value;
+      const amount = Number(document.getElementById("sale-amount").value) || 0;
+      const costWallet = document.getElementById("sale-cost-wallet").value;
+      const costAmount = costWallet === "none" ? 0 : (Number(document.getElementById("sale-cost-amount").value) || 0);
+
+      if (!title || amount <= 0) {
+        showToast("يرجى إدخال اسم الخدمة ومبلغ صحيح.");
+        return;
+      }
+
+      const walletRef = db.collection("accounting").doc("wallets");
+      const saleRef = db.collection("sales").doc();
+      const ledgerRef = db.collection("ledger").doc();
+
+      try {
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(walletRef);
+          const cur = snap.exists ? snap.data() : { libyana: 0, madar: 0, bank: 0, usdt: 0 };
+          const updated = {
+            libyana: Number(cur.libyana) || 0,
+            madar: Number(cur.madar) || 0,
+            bank: Number(cur.bank) || 0,
+            usdt: Number(cur.usdt) || 0
+          };
+
+          updated[wallet] = Number((updated[wallet] + amount).toFixed(2));
+          if (costWallet !== "none" && costAmount > 0) {
+            updated[costWallet] = Number((updated[costWallet] - costAmount).toFixed(2));
+          }
+
+          tx.set(walletRef, updated, { merge: true });
+          tx.set(saleRef, {
+            title,
+            customer,
+            wallet,
+            amount,
+            costWallet,
+            costAmount,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            dateStr: new Date().toISOString().slice(0, 10)
+          });
+          tx.set(ledgerRef, {
+            wallet,
+            type: "in",
+            amount,
+            note: `بيع: ${title}${customer ? " (" + customer + ")" : ""}`,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        });
+
+        document.getElementById("sale-form").reset();
+        document.getElementById("sale-cost-amount").value = "0";
+        updateSalePreview();
+        showToast("تم تسجيل البيع وتحديث الرصيد المتوفر بنجاح.");
+      } catch (err) {
+        showToast("تعذر حفظ البيع: " + err.message);
+      }
+    }
+
+    async function deleteSale(saleId) {
+      const sale = state.sales.find((s) => s.id === saleId);
+      if (!sale) return;
+      if (!confirm(`حذف عملية البيع "${sale.title}" وعكس قيمتها من الأرصدة؟`)) return;
+
+      const walletRef = db.collection("accounting").doc("wallets");
+      const saleRef = db.collection("sales").doc(saleId);
+
+      try {
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(walletRef);
+          const cur = snap.exists ? snap.data() : { libyana: 0, madar: 0, bank: 0, usdt: 0 };
+          const updated = {
+            libyana: Number(cur.libyana) || 0,
+            madar: Number(cur.madar) || 0,
+            bank: Number(cur.bank) || 0,
+            usdt: Number(cur.usdt) || 0
+          };
+
+          if (sale.wallet && updated[sale.wallet] !== undefined) {
+            updated[sale.wallet] = Number((updated[sale.wallet] - (Number(sale.amount) || 0)).toFixed(2));
+          }
+          if (sale.costWallet && sale.costWallet !== "none" && Number(sale.costAmount) > 0) {
+            updated[sale.costWallet] = Number((updated[sale.costWallet] + (Number(sale.costAmount) || 0)).toFixed(2));
+          }
+
+          tx.set(walletRef, updated, { merge: true });
+          tx.delete(saleRef);
+        });
+        showToast("تم حذف العملية وعكس الرصيد.");
+      } catch (err) {
+        showToast("خطأ أثناء الحذف: " + err.message);
+      }
+    }
+
+    function renderSales() {
+      const listEl = document.getElementById("sales-list");
+      const today = new Date().toISOString().slice(0, 10);
+      const todayCount = state.sales.filter((s) => s.dateStr === today).length;
+
+      document.getElementById("sales-today-summary").textContent = `مبيعات اليوم: ${todayCount}`;
+      document.getElementById("sales-count").textContent = `${state.sales.length} عملية`;
+
+      if (!state.sales.length) {
+        listEl.innerHTML = `<div class="item-meta">لا توجد مبيعات مسجلة بعد.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.sales.map((s) => {
+        const wName = WALLET_NAMES[s.wallet] || s.wallet;
+        const costInfo = s.costWallet && s.costWallet !== "none" && Number(s.costAmount) > 0
+          ? ` • تكلفة: -${formatWalletAmount(s.costWallet, s.costAmount)} (${WALLET_NAMES[s.costWallet] || s.costWallet})`
+          : "";
+        return `
+          <div class="item-row">
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(s.title)} ${s.customer ? `<span class="badge">${escapeHtml(s.customer)}</span>` : ""}</div>
+              <div class="item-meta">
+                المستلم: <strong>+${formatWalletAmount(s.wallet, s.amount)}</strong> في <strong>${escapeHtml(wName)}</strong>${escapeHtml(costInfo)} • ${escapeHtml(s.dateStr || "")}
+              </div>
+            </div>
+            <button type="button" class="btn danger sm" onclick="deleteSale('${escapeHtml(s.id)}')">حذف وعكس</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function saveManualWallets(e) {
+      e.preventDefault();
+      const payload = {
+        libyana: Number(document.getElementById("edit-libyana").value) || 0,
+        madar: Number(document.getElementById("edit-madar").value) || 0,
+        bank: Number(document.getElementById("edit-bank").value) || 0,
+        usdt: Number(document.getElementById("edit-usdt").value) || 0
+      };
+      try {
+        await db.collection("accounting").doc("wallets").set(payload, { merge: true });
+        await db.collection("ledger").add({
+          wallet: "all",
+          type: "adjust",
+          amount: 0,
+          note: `تعديل يدوي للأرصدة: ليبيانا ${payload.libyana} | مدار ${payload.madar} | مصرفي ${payload.bank} | USDT ${payload.usdt}`,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast("تم حفظ الأرصدة الأربعة بنجاح.");
+      } catch (err) {
+        showToast("خطأ: " + err.message);
+      }
+    }
+
+    async function applyWalletMovement(e) {
+      e.preventDefault();
+      const wallet = document.getElementById("mov-wallet").value;
+      const type = document.getElementById("mov-type").value;
+      const amount = Number(document.getElementById("mov-amount").value) || 0;
+      const note = document.getElementById("mov-note").value.trim();
+      if (amount <= 0 || !note) return;
+
+      const delta = type === "in" ? amount : -amount;
+      const walletRef = db.collection("accounting").doc("wallets");
+      const ledgerRef = db.collection("ledger").doc();
+
+      try {
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(walletRef);
+          const cur = snap.exists ? snap.data() : { libyana: 0, madar: 0, bank: 0, usdt: 0 };
+          const nextVal = Number(((Number(cur[wallet]) || 0) + delta).toFixed(2));
+          tx.set(walletRef, { [wallet]: nextVal }, { merge: true });
+          tx.set(ledgerRef, {
+            wallet,
+            type,
+            amount,
+            note,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        });
+        document.getElementById("mov-amount").value = "";
+        document.getElementById("mov-note").value = "";
+        showToast("تم تنفيذ الحركة وتحديث الرصيد.");
+      } catch (err) {
+        showToast("خطأ: " + err.message);
+      }
+    }
+
+    function renderLedger() {
+      const listEl = document.getElementById("ledger-list");
+      if (!state.ledger.length) {
+        listEl.innerHTML = `<div class="item-meta">لا توجد حركات مسجلة.</div>`;
+        return;
+      }
+      listEl.innerHTML = state.ledger.slice(0, 30).map((item) => {
+        const badgeClass = item.type === "in" ? "green" : (item.type === "out" ? "red" : "");
+        const sign = item.type === "in" ? "+" : (item.type === "out" ? "-" : "•");
+        const amtText = item.wallet === "all" ? "تحديث" : `${sign}${formatWalletAmount(item.wallet, item.amount)} (${WALLET_NAMES[item.wallet] || item.wallet})`;
+        return `
+          <div class="item-row">
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(item.note)}</div>
+              <div class="item-meta"><span class="badge ${badgeClass}">${escapeHtml(amtText)}</span></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function addDebt(e) {
+      e.preventDefault();
+      const type = document.getElementById("debt-type").value;
+      const person = document.getElementById("debt-person").value.trim();
+      const amount = Number(document.getElementById("debt-amount").value) || 0;
+      const wallet = document.getElementById("debt-curr").value;
+      const note = document.getElementById("debt-note").value.trim();
+      if (!person || amount <= 0) return;
+
+      await db.collection("debts").add({
+        type,
+        person,
+        amount,
+        wallet,
+        note,
+        settled: false,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      e.target.reset();
+      showToast("تم تسجيل الدين.");
+    }
+
+    async function toggleDebtSettled(id, current) {
+      await db.collection("debts").doc(id).update({ settled: !current });
+    }
+
+    async function deleteDebt(id) {
+      if (!confirm("حذف سجل الدين؟")) return;
+      await db.collection("debts").doc(id).delete();
+    }
+
+    function renderDebts() {
+      const listEl = document.getElementById("debts-list");
+      if (!state.debts.length) {
+        listEl.innerHTML = `<div class="item-meta">لا توجد ديون مسجلة.</div>`;
+        return;
+      }
+      listEl.innerHTML = state.debts.map((d) => {
+        const isRec = d.type === "receivable";
+        return `
+          <div class="item-row" style="opacity:${d.settled ? "0.6" : "1"}">
+            <div class="item-main">
+              <div class="item-title">
+                ${escapeHtml(d.person)}
+                <span class="badge ${isRec ? "green" : "red"}">${isRec ? "دين لي" : "دين عليّ"}</span>
+                ${d.settled ? `<span class="badge">مسدد</span>` : ""}
+              </div>
+              <div class="item-meta">${formatWalletAmount(d.wallet, d.amount)} (${WALLET_NAMES[d.wallet] || d.wallet}) ${d.note ? "• " + escapeHtml(d.note) : ""}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn secondary sm" onclick="toggleDebtSettled('${escapeHtml(d.id)}', ${Boolean(d.settled)})">${d.settled ? "إعادة فتح" : "تم السداد"}</button>
+              <button type="button" class="btn danger sm" onclick="deleteDebt('${escapeHtml(d.id)}')">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addPkgRow(name = "", priceUsd = "") {
+      const wrap = document.getElementById("pkg-builder");
+      const row = document.createElement("div");
+      row.className = "pkg-row";
+      row.innerHTML = `
+        <input type="text" class="pkg-name-in" placeholder="اسم الباقة" value="${escapeHtml(name)}" required>
+        <input type="number" step="0.01" min="0" class="pkg-price-in" placeholder="السعر $" value="${escapeHtml(priceUsd)}" required>
+        <button type="button" class="btn danger sm" onclick="this.parentElement.remove()">حذف</button>
+      `;
+      wrap.appendChild(row);
+    }
+
+    function resetServiceForm() {
+      document.getElementById("service-form").reset();
+      document.getElementById("srv-id").value = "";
+      document.getElementById("srv-form-heading").textContent = "إضافة خدمة جديدة";
+      document.getElementById("pkg-builder").innerHTML = "";
+      addPkgRow();
+    }
+
+    function editService(id) {
+      const srv = state.services.find((s) => s.id === id);
+      if (!srv) return;
+      document.getElementById("srv-id").value = srv.id;
+      document.getElementById("srv-title").value = srv.title || "";
+      document.getElementById("srv-cat").value = srv.category || "";
+      document.getElementById("srv-status").value = srv.status || "available";
+      document.getElementById("srv-delivery").value = srv.deliveryTime || "";
+      document.getElementById("srv-img").value = srv.img || "";
+      document.getElementById("srv-notes").value = srv.notes || "";
+      document.getElementById("srv-form-heading").textContent = `تعديل: ${srv.title}`;
+
+      const wrap = document.getElementById("pkg-builder");
+      wrap.innerHTML = "";
+      const pkgs = Array.isArray(srv.packages) && srv.packages.length ? srv.packages : [{ name: "", priceUsd: "" }];
+      pkgs.forEach((p) => addPkgRow(p.name, p.priceUsd));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function saveService(e) {
+      e.preventDefault();
+      const id = document.getElementById("srv-id").value;
+      const packages = [];
+      document.querySelectorAll("#pkg-builder .pkg-row").forEach((row) => {
+        const name = row.querySelector(".pkg-name-in").value.trim();
+        const priceUsd = Number(row.querySelector(".pkg-price-in").value) || 0;
+        if (name) packages.push({ name, priceUsd });
+      });
+
+      const payload = {
+        title: document.getElementById("srv-title").value.trim(),
+        category: document.getElementById("srv-cat").value.trim(),
+        status: document.getElementById("srv-status").value,
+        deliveryTime: document.getElementById("srv-delivery").value.trim(),
+        img: document.getElementById("srv-img").value.trim(),
+        notes: document.getElementById("srv-notes").value.trim(),
+        packages
+      };
+
+      if (id) {
+        await db.collection("services").doc(id).update(payload);
+        showToast("تم تحديث الخدمة.");
+      } else {
+        await db.collection("services").add(payload);
+        showToast("تمت إضافة الخدمة.");
+      }
+      resetServiceForm();
+    }
+
+    async function deleteService(id) {
+      if (!confirm("حذف هذه الخدمة نهائياً من المتجر؟")) return;
+      await db.collection("services").doc(id).delete();
+      showToast("تم حذف الخدمة.");
+    }
+
+    function renderServicesList() {
+      const listEl = document.getElementById("services-list");
+      if (!state.services.length) {
+        listEl.innerHTML = `<div class="item-meta">لا توجد خدمات مضافة.</div>`;
+        return;
+      }
+      listEl.innerHTML = state.services.map((s) => `
+        <div class="item-row">
+          <div class="item-main">
+            <div class="item-title">${escapeHtml(s.title)} <span class="badge">${escapeHtml(s.category || "")}</span></div>
+            <div class="item-meta">${(s.packages || []).length} باقات • ${s.status === "unavailable" ? "متوقفة" : "متوفرة"}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn secondary sm" onclick="editService('${escapeHtml(s.id)}')">تعديل</button>
+            <button type="button" class="btn danger sm" onclick="deleteService('${escapeHtml(s.id)}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function saveSettings(e) {
+      e.preventDefault();
+      const payload = {
+        rateLibyana: Number(document.getElementById("set-libyana").value) || 8.5,
+        rateMadar: Number(document.getElementById("set-madar").value) || 8.7,
+        rateBank: Number(document.getElementById("set-bank").value) || 7.2,
+        waPhone: document.getElementById("set-wa").value.trim(),
+        tgUser: document.getElementById("set-tg").value.trim(),
+        logoUrl: document.getElementById("set-logo").value.trim(),
+        noticeText: document.getElementById("set-notice").value.trim()
+      };
+      await db.collection("settings").doc("main").set(payload, { merge: true });
+      showToast("تم حفظ إعدادات المتجر وأسعار الصرف.");
+    }
+
+    function syncSettingsForm() {
+      const s = state.settings;
+      document.getElementById("set-libyana").value = s.rateLibyana ?? 8.5;
+      document.getElementById("set-madar").value = s.rateMadar ?? 8.7;
+      document.getElementById("set-bank").value = s.rateBank ?? 7.2;
+      document.getElementById("set-wa").value = s.waPhone || "";
+      document.getElementById("set-tg").value = s.tgUser || "";
+      document.getElementById("set-logo").value = s.logoUrl || "";
+      document.getElementById("set-notice").value = s.noticeText || "";
+    }
+
+    function initListeners() {
+      db.collection("settings").doc("main").onSnapshot((doc) => {
+        if (doc.exists) state.settings = { ...state.settings, ...doc.data() };
+        syncSettingsForm();
+        renderWallets();
+      });
+
+      db.collection("accounting").doc("wallets").onSnapshot((doc) => {
+        if (doc.exists) state.wallets = { ...state.wallets, ...doc.data() };
+        renderWallets();
+      });
+
+      db.collection("sales").orderBy("createdAt", "desc").onSnapshot((snap) => {
+        state.sales = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderSales();
+      });
+
+      db.collection("ledger").orderBy("createdAt", "desc").limit(40).onSnapshot((snap) => {
+        state.ledger = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderLedger();
+      });
+
+      db.collection("debts").orderBy("createdAt", "desc").onSnapshot((snap) => {
+        state.debts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderDebts();
+      });
+
+      db.collection("services").onSnapshot((snap) => {
+        state.services = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        populateSaleServices();
+        renderServicesList();
+      });
+    }
+
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+    resetServiceForm();
+
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        document.getElementById("login-view").style.display = "none";
+        document.getElementById("admin-view").style.display = "block";
+        initListeners();
+      } else {
+        document.getElementById("login-view").style.display = "grid";
+        document.getElementById("admin-view").style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>
+ 
